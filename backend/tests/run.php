@@ -582,6 +582,10 @@ check('The menu shows how many messages are new', str_contains($admin->body, 'ti
 $admin->send('admin/website.php?tab=messages', ['action' => 'reply_message', 'id' => $letter['id'], 'admin_reply' => 'Reception is open all night.']);
 $customer->open('customer/index.php');
 check('The customer reads the answer in the dashboard', $customer->sees('Reception is open all night.'));
+$admin->send('admin/users.php?view=' . $amina, ['action' => 'write', 'id' => $amina, 'subject' => 'Your room is ready', 'text' => 'Welcome. <b>See you</b> soon.']);
+$all_mails = mails();
+$mail = end($all_mails);
+check('Administrator writes an email to a customer, the answer goes to the hotel', $mail['to'] === 'amina@example.com' && $mail['reply_to'] === 'sadamkeyow2@gmail.com' && $mail['subject'] === 'Your room is ready' && !str_contains($mail['html'], '<b>See'));
 $other->open('customer/index.php');
 check('Other customers do not see it', !$other->sees('Reception is open all night.'));
 

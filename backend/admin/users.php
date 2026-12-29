@@ -56,6 +56,19 @@ if (is_post()) {
         redirect('admin/users.php');
     }
 
+    if ($action === 'write' && $old) { // An email from the hotel to this person
+        $subject = post('subject');
+        $text = post('text');
+        if (mb_strlen($subject) < 3 || mb_strlen($subject) > 150 || mb_strlen($text) < 2 || mb_strlen($text) > 2000) {
+            flash('error', 'Write a subject and a text.');
+        } else {
+            $sent = send_mail($old['email'], $old['first_name'] . ' ' . $old['last_name'], $subject,
+                mail_layout($subject, '<p>Dear ' . e($old['first_name']) . ',</p><p>' . nl2br(e($text)) . '</p>'), config('hotel_email'));
+            flash($sent ? 'success' : 'error', $sent ? 'The email was sent to ' . $old['email'] . '.' : 'The email was not sent. ' . mail_error());
+        }
+        redirect('admin/users.php?view=' . $id);
+    }
+
     if ($action === 'save') {
         $form = $old ?: $empty;
         foreach (['first_name', 'last_name', 'sex', 'username', 'phone', 'email', 'role', 'status'] as $field) {
@@ -181,6 +194,15 @@ include __DIR__ . '/../includes/dashboard_header.php';
         <?php endforeach; ?>
       <?php endif; ?>
     <?php endif; ?>
+    <details class="write-email">
+      <summary>Write an email</summary>
+      <form method="post" class="stack narrow">
+        <?= csrf_field() ?><input type="hidden" name="action" value="write"><input type="hidden" name="id" value="<?= (int) $view['id'] ?>">
+        <label>Subject <input name="subject" required minlength="3" maxlength="150"></label>
+        <label>Text <textarea name="text" rows="4" required minlength="2" maxlength="2000"></textarea></label>
+        <button class="button">Send email</button>
+      </form>
+    </details>
     <div class="toolbar">
       <?php if ($view['role'] === 'Customer' && $view['status'] === 'Active'): ?><a class="button" href="<?= url('admin/bookings.php?new=1&user=' . $view['id']) ?>">Create booking</a><?php endif; ?>
       <a class="button button-light" href="<?= url('admin/users.php?edit=' . $view['id']) ?>">Edit</a>

@@ -38,7 +38,7 @@
 - The menu shows how many bookings and messages are waiting, the dashboard shows who arrives and leaves today.
 
 **Emails (Gmail)**
-- New booking: hotel and customer. Confirmed: customer. Cancelled: the other side. Contact message: hotel. Answer and new password: customer.
+- New booking: hotel and customer. Confirmed: customer. Cancelled: the other side. Contact message: hotel. Answer and new password: customer. The administrator can also write to a customer from the customer page.
 - An administrator sets up Gmail in Website Management, Email. A failed email never stops a booking.
 
 **All devices**
@@ -123,7 +123,7 @@ The project has three folders. The file `.htaccess` connects them, so visitors o
 
 | File | Content |
 |---|---|
-| `royyal_birdis_hotel.sql` | Complete export: structure, rooms, texts, customers and bookings |
+| `royyal_birdis_hotel.sql` | Complete export: structure, rooms and website texts. No customers: they register themselves |
 | `schema.sql`, `seed.sql` | Structure only, and rooms with texts (used by the tests) |
 
 ## Email
@@ -136,7 +136,6 @@ Bookings, confirmations, replies and password links are sent through Gmail. This
 
 ## Known limits
 
-- The 40 customers, their bookings and messages were written for this project; they are not real people. Their addresses end in example.com, so no email reaches a stranger, and nobody can log in with them until the administrator sets a password.
 - It was not possible to ask the lecturer whether React is accepted. For that reason every page and form also works with PHP only.
 - One hotel, one currency (US dollar) and one language (English).
 

@@ -295,6 +295,8 @@ td small { display: block; font-size: .9rem; color: var(--gray); }
 .setup-steps li { padding: .35rem 0; }
 .narrow { max-width: 480px; }
 .narrow .button { justify-self: start; }
+.write-email summary { font-size: 1.2rem; }
+.write-email form { margin-top: 1rem; }
 .letters { margin-top: 2rem; }
 .letters details { padding: .9rem 0; border-top: 1px solid var(--line); }
 .letters summary { font-size: 1.15rem; }

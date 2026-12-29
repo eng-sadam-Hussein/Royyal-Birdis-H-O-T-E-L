@@ -1,8 +1,8 @@
 # Test report
 
-Made by `backend/tests/run.php` on 29 Dec 2026 12:14 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
+Made by `backend/tests/run.php` on 29 Dec 2026 12:16 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
 
-**Automatic tests: 172 PASS, 0 FAIL.**
+**Automatic tests: 173 PASS, 0 FAIL.**
 
 Emails were written to a folder during these tests, not sent through Gmail.
 
@@ -190,6 +190,7 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | A message of a customer is connected to the account and emailed to the hotel | PASS |
 | The menu shows how many messages are new | PASS |
 | The customer reads the answer in the dashboard | PASS |
+| Administrator writes an email to a customer, the answer goes to the hotel | PASS |
 | Other customers do not see it | PASS |
 
 ## Password reset
