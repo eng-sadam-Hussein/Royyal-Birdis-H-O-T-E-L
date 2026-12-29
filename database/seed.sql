@@ -4,6 +4,12 @@
 
 SET NAMES utf8mb4;
 
+-- One account for each role. The passwords are in README.md
+INSERT INTO users (first_name, last_name, sex, username, password_hash, phone, email, role) VALUES
+('Hotel', 'Administrator', 'Male', 'hoteladmin', '$2y$10$BMwvjWVRzKVBgqyMky2cjeo7V./Ij87TrfRDukw0oh/9plR1JWMMa', '+252619818501', 'hoteladmin@example.com', 'Admin'),
+('Hotel', 'Staff', 'Male', 'hotelstaff', '$2y$10$prW2Mru7YoRPOetabxt9xOwcw2djtolQzYCAnbb8mB8KP0Dw4CBIW', '+252619818501', 'hotelstaff@example.com', 'Staff'),
+('Hotel', 'Customer', 'Male', 'hotelcustomer', '$2y$10$MsVEfNTGY6b/S78d3/3SZevxCHhUX4rOHinF0o7eJRSSv0BSk.JO6', '+252619818501', 'hotelcustomer@example.com', 'Customer');
+
 INSERT INTO rooms (room_number, room_name, room_type, price_per_night, guest_capacity, description, facilities, image, image_2, image_3, image_4, video, status) VALUES
 ('101', 'Sparrow Single', 'Single Room', 25.00, 1, 'A quiet room for one guest with a comfortable single bed, a writing desk and everything needed for a short stay.', 'Free Wi-Fi, Air conditioning, Private bathroom, Desk', 'assets/images/room-single.jpg', 'assets/images/room-single-photo2.jpg', 'assets/images/room-single-photo3.jpg', 'assets/images/room-single-photo4.jpg', 'assets/videos/room-single.mp4', 'Active'),
 ('102', 'Swallow Single', 'Single Room', 25.00, 1, 'A bright single room close to reception, a practical choice for business travellers.', 'Free Wi-Fi, Air conditioning, Private bathroom, TV', 'assets/images/room-single-2.jpg', 'assets/images/room-single-2-photo2.jpg', 'assets/images/room-single-2-photo3.jpg', 'assets/images/room-single-2-photo4.jpg', 'assets/videos/room-single-2.mp4', 'Active'),

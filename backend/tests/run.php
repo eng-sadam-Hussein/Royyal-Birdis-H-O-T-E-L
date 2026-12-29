@@ -219,6 +219,16 @@ file_put_contents($fake, '<?php echo "attack";');
 $big = "$root/storage/test-big.png";
 file_put_contents($big, file_get_contents($png) . str_repeat('x', 2 * 1024 * 1024 + 10));
 
+section('Logins of README.md');
+preg_match_all('/^\| (Admin|Staff|Customer) \| `(\w+)` \| `([^`]+)`/m', file_get_contents("$project/README.md"), $logins, PREG_SET_ORDER);
+check('README has one login for each role', array_column($logins, 1) === ['Admin', 'Staff', 'Customer']);
+foreach ($logins as [, $role, $username, $password]) {
+    $visitor = (new Browser())->login($username, $password);
+    $home = $role === 'Customer' ? 'customer/index.php' : 'admin/index.php';
+    check("$role logs in with the username and password of the README", $visitor->url === $home && value('SELECT role FROM users WHERE username = ?', [$username]) === $role, $visitor->url);
+}
+query("DELETE FROM users WHERE username LIKE 'hotel%'"); // the other tests use their own accounts
+
 // 1 ------------------------------------------------------------------------------
 section('Database');
 check('Connection with PDO', db() instanceof PDO);
@@ -739,6 +749,16 @@ $admin->send('admin/website.php?tab=pictures', ['action' => 'save_picture', 'id'
 check('Change the home page picture', str_starts_with(value('SELECT content_value FROM website_content WHERE id = ?', [$hero]), 'uploads/site/'));
 
 section('Frontend');
+$inline = [];
+foreach (['index.php', 'rooms.php?room=3', 'contact.php', 'login.php', 'register.php', 'admin/login.php'] as $name) {
+    $guest->open($name);
+    $inline[$name] = preg_match('/<[^>]+\sstyle=|<style|<script(?![^>]*\ssrc=)|<[^>]+\son[a-z]+=/i', $guest->body);
+}
+foreach (['admin/index.php', 'admin/bookings.php', 'admin/rooms.php?edit=1', 'admin/users.php', 'admin/website.php'] as $name) {
+    $admin->open($name);
+    $inline[$name] = preg_match('/<[^>]+\sstyle=|<style|<script(?![^>]*\ssrc=)|<[^>]+\son[a-z]+=/i', $admin->body);
+}
+check('No page has inline styles or inline scripts', array_sum($inline) === 0, implode(', ', array_keys(array_filter($inline))));
 check('React and Tailwind build is ready', is_file("$project/frontend/assets/build/app.js") && is_file("$project/frontend/assets/build/app.css"));
 $log = (string) @file_get_contents("$root/storage/php-errors-test.log");
 check('No PHP warnings or errors during the tests', !preg_match('/PHP (Warning|Notice|Fatal|Deprecated)|Exception:/', $log), 'see storage/php-errors-test.log');

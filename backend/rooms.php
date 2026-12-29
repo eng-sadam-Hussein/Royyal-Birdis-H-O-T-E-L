@@ -65,8 +65,7 @@ include __DIR__ . '/includes/header.php';
   <div class="page-main">
     <?php if ($date_error): ?><p class="notice notice-error" role="alert"><?= e($date_error) ?></p><?php endif; ?>
 
-    <script type="application/json" id="rooms-data"><?= json_encode($react_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
-    <div id="rooms-app"<?= $errors ? ' data-keep-php="1"' : '' ?>>
+    <div id="rooms-app" data-json="<?= e(json_encode($react_data, JSON_UNESCAPED_UNICODE)) ?>"<?= $errors ? ' data-keep-php="1"' : '' ?>>
       <?php if ($selected): ?>
         <section class="room-details" id="room-details">
           <?php $gallery_room = $selected; include __DIR__ . '/includes/room_gallery.php'; ?>

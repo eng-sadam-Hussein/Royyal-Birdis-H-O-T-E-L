@@ -84,7 +84,7 @@ if (is_post()) {
                 $message['email'],
                 $message['full_name'],
                 'Re: ' . $message['subject'],
-                mail_layout('Answer to your message', '<p>Dear ' . e($message['full_name']) . ',</p><p>' . nl2br(e($reply)) . '</p><p style="color:#475569">Your message: ' . nl2br(e($message['message'])) . '</p>')
+                mail_layout('Answer to your message', '<p>Dear ' . e($message['full_name']) . ',</p><p>' . nl2br(e($reply)) . '</p><p class="quiet">Your message: ' . nl2br(e($message['message'])) . '</p>')
             );
             flash($sent ? 'success' : 'warning', $sent ? 'The reply was sent by email.' : 'The reply was saved, but not emailed. ' . mail_error());
             break;

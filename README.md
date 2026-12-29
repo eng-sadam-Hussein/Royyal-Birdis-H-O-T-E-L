@@ -9,7 +9,7 @@
 | Sadam Hussein Mohamed | C1230082 | Group leader |
 | Farhan Abdu Shukri Adam | C1230078 | |
 | Liiban Abdullahi Ali | C12330776 | |
-| Ahmed Ali Abdi | C1230087 | |
+| Ahmed Ali Abdi | C1230961 | |
 
 ## What the system does
 
@@ -26,6 +26,16 @@
 | Rooms | Add, show, change, delete | Show |
 | Users | Add, show, change, delete | No |
 | Website Management | Add, show, change, delete | No |
+
+**Roles and logins**
+
+| Role | Username | Password | Login page | What this role can do |
+|---|---|---|---|---|
+| Admin | `hoteladmin` | `Admin@2026` | `/admin/login.php` | Everything: dashboard, bookings, rooms, users, messages and website texts |
+| Staff | `hotelstaff` | `Staff@2026` | `/admin/login.php` | Dashboard and bookings. Sees the rooms, but cannot change them |
+| Customer | `hotelcustomer` | `Customer@2026` | `/login.php` | Books rooms, changes own bookings and writes to the hotel |
+
+These three accounts are part of the database file, so they work directly after the import. New customers register themselves, new staff accounts are made in Users.
 
 **Booking rules**
 - Total nights = check-out date - check-in date. Total price = nights x price per night. PHP calculates both.
@@ -106,7 +116,8 @@ The project has three folders. The file `.htaccess` connects them, so visitors o
 
 | Folder | Content |
 |---|---|
-| `assets/css/style.css` | External stylesheet |
+| `assets/css/style.css` | External stylesheet. The pages have no inline styles and no inline scripts |
+| `assets/css/email.css` | Styles of the emails |
 | `assets/js/`, `assets/images/`, `assets/videos/`, `assets/fonts/` | Small scripts, pictures, icons, room videos and the font |
 | `assets/build/` | Finished React and Tailwind files |
 | `src/` | React source code |
@@ -127,8 +138,8 @@ The project has three folders. The file `.htaccess` connects them, so visitors o
 
 | File | Content |
 |---|---|
-| `royyal_birdis_hotel.sql` | Complete export: structure, rooms and website texts. No customers: they register themselves |
-| `schema.sql`, `seed.sql` | Structure only, and rooms with texts (used by the tests) |
+| `royyal_birdis_hotel.sql` | Complete export: structure, rooms, website texts and the three accounts above |
+| `schema.sql`, `seed.sql` | Structure only, and rooms, texts and accounts (used by the tests) |
 
 ## Email
 

@@ -23,7 +23,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON royyal_birdis_hotel_db.* TO 'rbh_app'@'l
 1. Copy the project to `C:\xampp\htdocs\royyal-birdis-hotel`.
 2. Copy `backend\config\config.example.php` to `backend\config\config.local.php` and write the database password in it. Git ignores this file.
 3. In the folder `backend` run `composer install`.
-4. Create the administrator: `C:\xampp\php\php.exe backend\scripts\create_admin.php`. Add `--staff` to create the staff account "reception". Keep the temporary passwords that it shows; the website asks for new ones after the first login. The team logs in at http://localhost/royyal-birdis-hotel/admin/login.php.
+4. The database file has one account for each role. Usernames and passwords are in the [README](../../README.md). For a private administrator run `C:\xampp\php\php.exe backend\scripts\create_admin.php`. The team logs in at http://localhost/royyal-birdis-hotel/admin/login.php.
 5. Start Apache in the XAMPP Control Panel and open http://localhost/royyal-birdis-hotel/.
 
 ## 3. phpMyAdmin (optional)

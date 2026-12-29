@@ -77,7 +77,11 @@ img { max-width: 100%; display: block; }
 .button-danger { background: var(--error); border-color: var(--error); }
 .button-danger:hover, .link-button.button-danger:hover { background: #B91C1C; border-color: #B91C1C; }
 .link-button.danger { color: var(--error); }
-.inline { display: inline; }
+.action-form { display: inline; }
+.chart-bar { display: block; width: 100%; height: 12px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: #DBEAFE; }
+.chart-bar::-webkit-progress-bar { background: #DBEAFE; }
+.chart-bar::-webkit-progress-value { background: var(--blue); border-radius: 99px; }
+.chart-bar::-moz-progress-bar { background: var(--blue); border-radius: 99px; }
 label { display: block; font-size: .97rem; }
 input, select, textarea { width: 100%; margin-top: .35rem; padding: .6rem .8rem; min-height: 48px; font: inherit; font-size: 1.02rem; color: var(--navy); background: var(--white); border: 1px solid #94A3B8; border-radius: 10px; }
 input:hover, select:hover, textarea:hover { border-color: var(--blue); }
@@ -468,12 +472,12 @@ dialog::backdrop { background: rgba(15, 23, 42, .65); }
   .facts dd { overflow-wrap: anywhere; }
   .room-view, .booking { grid-template-columns: minmax(0, 1fr); }
   .booking img { width: 100%; height: 180px; }
-  .waiting-actions, .waiting-actions .inline { width: 100%; }
+  .waiting-actions, .waiting-actions .action-form { width: 100%; }
   .waiting-actions { flex-wrap: nowrap; }
   .waiting-actions .button { width: 100%; }
   .booking-actions { display: flex; flex-wrap: wrap; justify-content: space-between; }
-  .form-actions .button, .toolbar > .button, form.toolbar > input, form.toolbar > input[type="file"], .toolbar > .inline { flex: 1 1 100% !important; }
-  .toolbar > .inline .button { width: 100%; }
+  .form-actions .button, .toolbar > .button, form.toolbar > input, form.toolbar > input[type="file"], .toolbar > .action-form { flex: 1 1 100% !important; }
+  .toolbar > .action-form .button { width: 100%; }
   form.toolbar > select { flex: 1 1 40%; min-width: 0; }
   form.toolbar > select:only-of-type { flex-basis: 100%; }
   .stats > :last-child:nth-child(odd) { grid-column: 1 / -1; }

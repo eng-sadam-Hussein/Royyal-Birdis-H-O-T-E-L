@@ -8,9 +8,7 @@ export default function BookingChart({ rows }) {
           <div className="mb-1 flex justify-between text-sm">
             <span>{row.label}</span><strong className="tabular-nums">{row.value}</strong>
           </div>
-          <div className="h-3 rounded-full bg-sky-soft">
-            <div className="h-3 rounded-full bg-brand" style={{ width: (Number(row.value) / highest) * 100 + '%' }} />
-          </div>
+          <progress className="chart-bar" value={Number(row.value)} max={highest} aria-label={row.label} />
         </li>
       ))}
     </ul>

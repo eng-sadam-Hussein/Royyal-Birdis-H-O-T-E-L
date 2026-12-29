@@ -83,8 +83,7 @@ include __DIR__ . '/../includes/dashboard_header.php';
   </section>
   <section class="panel">
     <h2>Bookings by room type</h2>
-    <script type="application/json" id="chart-data"><?= json_encode($by_type, JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-    <div id="chart-app">
+    <div id="chart-app" data-json="<?= e(json_encode($by_type)) ?>">
       <ul><?php foreach ($by_type as $row): ?><li><?= e($row['label']) ?>: <?= (int) $row['value'] ?></li><?php endforeach; ?></ul>
     </div>
     <p class="hint">Cancelled bookings are not counted.</p>

@@ -113,7 +113,8 @@ function send_mail(string $to, string $name, string $subject, string $html, stri
         $mail->isHTML(true);
         $mail->Subject = $subject;
         $mail->Body = $html;
-        $mail->AltBody = trim(html_entity_decode(strip_tags(str_replace(['</tr>', '</p>', '</h1>'], "\n", $html)), ENT_QUOTES));
+        $text = preg_replace('#<head>.*?</head>#s', '', $html);
+        $mail->AltBody = trim(html_entity_decode(strip_tags(str_replace(['</tr>', '</p>', '</h1>'], "\n", $text)), ENT_QUOTES));
         $mail->send();
         return true;
     } catch (Throwable $error) {
@@ -129,13 +130,11 @@ function send_mail(string $to, string $name, string $subject, string $html, stri
 function mail_layout(string $title, string $body): string
 {
     $hotel = e(content('global', 'hotel_name', 'Royyal Birdis Hotel'));
-    return '<div style="background:#EFF6FF;padding:24px;font-family:Arial,sans-serif;color:#0F172A">'
-        . '<div style="max-width:600px;margin:auto;background:#fff;border-radius:12px;overflow:hidden">'
-        . '<div style="background:#0F172A;color:#fff;padding:18px 24px;font-size:20px;font-weight:bold">'
-        . '<img src="cid:logo" alt="" width="40" height="40" style="vertical-align:middle;margin-right:12px">' . $hotel . '</div>'
-        . '<div style="padding:24px"><h1 style="font-size:20px;margin:0 0 16px">' . e($title) . '</h1>' . $body . '</div>'
-        . '<div style="padding:16px 24px;background:#F8FAFC;color:#475569;font-size:12px">' . $hotel . ' | '
-        . e(content('global', 'company_email')) . '</div></div></div>';
+    $css = (string) file_get_contents(project_file('assets/css/email.css'));
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>' . $css . '</style></head><body><div class="mail"><div class="card">'
+        . '<div class="top"><img src="cid:logo" alt="" width="40" height="40">' . $hotel . '</div>'
+        . '<div class="text"><h1>' . e($title) . '</h1>' . $body . '</div>'
+        . '<div class="bottom">' . $hotel . ' | ' . e(content('global', 'company_email')) . '</div></div></div></body></html>';
 }
 
 /** Table with all details of a booking. */
@@ -156,10 +155,10 @@ function booking_table(array $booking): string
         'Status' => $booking['status'],
         'Submitted' => date('d M Y H:i', strtotime($booking['created_at'])),
     ];
-    $html = '<table style="width:100%;border-collapse:collapse;font-size:14px">';
+    $html = '<table>';
     foreach ($rows as $label => $value) {
-        $html .= '<tr><td style="padding:8px 0;border-bottom:1px solid #E2E8F0;color:#475569">' . e($label)
-            . '</td><td style="padding:8px 0;border-bottom:1px solid #E2E8F0;font-weight:bold">' . e($value) . '</td></tr>';
+        $html .= '<tr><td class="label">' . e($label)
+            . '</td><td>' . e($value) . '</td></tr>';
     }
     return $html . '</table>';
 }
@@ -242,7 +241,7 @@ function send_password_reset(array $user): bool
     );
     $link = rtrim(config('app_url'), '/') . '/login.php?reset=' . $token;
     $html = mail_layout('Choose a new password', '<p>Dear ' . e($user['first_name']) . ', use this button to choose a new password. It works for 30 minutes.</p>'
-        . '<p><a href="' . e($link) . '" style="display:inline-block;background:#2563EB;color:#fff;padding:12px 20px;border-radius:8px;text-decoration:none">Choose a new password</a></p>'
-        . '<p style="color:#475569">If you did not ask for this, you can ignore this email.</p>');
+        . '<p><a href="' . e($link) . '" class="go">Choose a new password</a></p>'
+        . '<p class="quiet">If you did not ask for this, you can ignore this email.</p>');
     return send_mail($user['email'], $user['first_name'] . ' ' . $user['last_name'], 'Reset your password', $html);
 }

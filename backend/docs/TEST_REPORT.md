@@ -1,10 +1,19 @@
 # Test report
 
-Made by `backend/tests/run.php` on 29 Dec 2026 13:21 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
+Made by `backend/tests/run.php` on 29 Dec 2026 13:33 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
 
-**Automatic tests: 193 PASS, 0 FAIL.**
+**Automatic tests: 198 PASS, 0 FAIL.**
 
 Emails were written to a folder during these tests, not sent through Gmail.
+
+## Logins of README.md
+
+| Test | Result |
+|---|---|
+| README has one login for each role | PASS |
+| Admin logs in with the username and password of the README | PASS |
+| Staff logs in with the username and password of the README | PASS |
+| Customer logs in with the username and password of the README | PASS |
 
 ## Database
 
@@ -256,6 +265,7 @@ Emails were written to a folder during these tests, not sent through Gmail.
 
 | Test | Result |
 |---|---|
+| No page has inline styles or inline scripts | PASS |
 | React and Tailwind build is ready | PASS |
 | No PHP warnings or errors during the tests | PASS |
 

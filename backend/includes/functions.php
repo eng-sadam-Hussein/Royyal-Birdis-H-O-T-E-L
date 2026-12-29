@@ -256,7 +256,7 @@ function paginate(string $columns, string $sql, array $params, string $order, in
 /** A small form with one button, for example "Confirm" or "Delete". */
 function action_button(string $action, int $id, string $label, string $class = '', string $question = '', string $page = '', string $back = ''): string
 {
-    return '<form method="post" class="inline"' . ($page ? ' action="' . e(url($page)) . '"' : '') . ($question ? ' data-confirm="' . e($question) . '"' : '') . '>' . csrf_field()
+    return '<form method="post" class="action-form"' . ($page ? ' action="' . e(url($page)) . '"' : '') . ($question ? ' data-confirm="' . e($question) . '"' : '') . '>' . csrf_field()
         . '<input type="hidden" name="action" value="' . e($action) . '"><input type="hidden" name="id" value="' . $id . '">' . ($back ? '<input type="hidden" name="back" value="' . e($back) . '">' : '')
         . '<button class="link-button ' . e($class) . '">' . e($label) . '</button></form>';
 }

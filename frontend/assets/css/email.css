@@ -1,0 +1,13 @@
+/* Styles of the emails. mailer.php puts this file in the head of every email, because mail programs do not load external files. */
+.mail { padding: 24px; font-family: Arial, sans-serif; color: #0F172A; background: #EFF6FF; }
+.card { max-width: 600px; margin: auto; overflow: hidden; background: #FFFFFF; border-radius: 12px; }
+.top { padding: 18px 24px; font-size: 20px; font-weight: bold; color: #FFFFFF; background: #0F172A; border-bottom: 4px solid #F97316; }
+.top img { margin-right: 12px; vertical-align: middle; }
+.text { padding: 24px; }
+.text h1 { margin: 0 0 16px; font-size: 20px; }
+.text table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.text td { padding: 8px 0; font-weight: bold; border-bottom: 1px solid #E2E8F0; }
+.text td.label { font-weight: normal; }
+.label, .quiet, .bottom { color: #475569; }
+.text a.go { display: inline-block; padding: 12px 20px; color: #FFFFFF; text-decoration: none; background: #2563EB; border-radius: 8px; }
+.bottom { padding: 16px 24px; font-size: 12px; background: #F8FAFC; }
