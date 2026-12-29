@@ -1,0 +1,34 @@
+# Secrets and local configuration
+.env
+.env.*
+config/config.local.php
+config/config.test.php
+config/config.production.php
+
+# Dependencies that can be restored
+node_modules/
+vendor/
+
+# Logs, temporary files, tests output
+*.log
+storage/*
+!storage/.htaccess
+tests/output/
+*.tmp
+
+# Private uploads of real users
+uploads/profiles/*
+uploads/rooms/*
+uploads/site/*
+!uploads/.htaccess
+!uploads/**/.gitkeep
+
+# Local database dumps
+database/*.local.sql
+database/backup*.sql
+
+# Editor and system files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

@@ -1,0 +1,171 @@
+-- Royyal Birdis Hotel - complete database export (MySQL 8.4)
+-- Five tables with demonstration rooms and website texts.
+-- Personal data (users, bookings, messages) is left out on purpose.
+-- Create an empty database first, then import this file.
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+DROP TABLE IF EXISTS `bookings`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `bookings` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `booking_reference` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `room_id` int unsigned NOT NULL,
+  `check_in` date NOT NULL,
+  `check_out` date NOT NULL,
+  `number_of_guests` tinyint unsigned NOT NULL,
+  `total_nights` smallint unsigned NOT NULL,
+  `price_per_night` decimal(10,2) NOT NULL,
+  `total_price` decimal(10,2) NOT NULL,
+  `status` enum('Pending','Confirmed','Cancelled','Completed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Pending',
+  `payment_method` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Pay at Hotel',
+  `email_notification_status` enum('Not Sent','Sent','Failed') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Not Sent',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_bookings_reference` (`booking_reference`),
+  KEY `ix_bookings_user` (`user_id`),
+  KEY `ix_bookings_room_dates` (`room_id`,`check_in`,`check_out`),
+  KEY `ix_bookings_status` (`status`),
+  CONSTRAINT `fk_bookings_room` FOREIGN KEY (`room_id`) REFERENCES `rooms` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `fk_bookings_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  CONSTRAINT `ck_bookings_dates` CHECK ((`check_out` > `check_in`))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `messages`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `messages` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `full_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `subject` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` enum('New','Read','Replied') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'New',
+  `admin_reply` text COLLATE utf8mb4_unicode_ci,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_messages_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `rooms`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `rooms` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `room_number` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `room_name` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `room_type` enum('Single Room','Double Room','Deluxe Room','VIP Suite') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `price_per_night` decimal(10,2) NOT NULL,
+  `guest_capacity` tinyint unsigned NOT NULL,
+  `description` varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `facilities` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `image` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` enum('Active','Inactive','Maintenance') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Active',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_rooms_number` (`room_number`),
+  KEY `ix_rooms_type_status` (`room_type`,`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `users` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `first_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `last_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `sex` enum('Male','Female') COLLATE utf8mb4_unicode_ci NOT NULL,
+  `username` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password_hash` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `profile_picture` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `role` enum('Admin','Customer') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Customer',
+  `status` enum('Active','Not Active') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Active',
+  `must_change_password` tinyint(1) NOT NULL DEFAULT '0',
+  `remember_token_hash` char(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `remember_token_expires_at` datetime DEFAULT NULL,
+  `password_reset_token_hash` char(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `password_reset_expires_at` datetime DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_users_username` (`username`),
+  UNIQUE KEY `uq_users_email` (`email`),
+  KEY `ix_users_role_status` (`role`,`status`),
+  KEY `ix_users_remember` (`remember_token_hash`),
+  KEY `ix_users_reset` (`password_reset_token_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+DROP TABLE IF EXISTS `website_content`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `website_content` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `page_name` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `section_name` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `content_key` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `content_value` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `content_type` enum('text','textarea','image','facility') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'text',
+  `sort_order` int NOT NULL DEFAULT '0',
+  `status` enum('Active','Inactive') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Active',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_content_key` (`page_name`,`content_key`),
+  KEY `ix_content_section` (`section_name`,`status`,`sort_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+/*!40000 ALTER TABLE `rooms` DISABLE KEYS */;
+INSERT INTO `rooms` (`id`, `room_number`, `room_name`, `room_type`, `price_per_night`, `guest_capacity`, `description`, `facilities`, `image`, `status`, `created_at`, `updated_at`) VALUES (1,'101','Sparrow Single','Single Room',25.00,1,'A quiet room for one guest with a comfortable single bed, a writing desk and everything needed for a short stay.','Free Wi-Fi, Air conditioning, Private bathroom, Desk','assets/images/room-single.jpg','Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(2,'102','Swallow Single','Single Room',25.00,1,'A bright single room close to reception, a practical choice for business travellers.','Free Wi-Fi, Air conditioning, Private bathroom, TV','assets/images/room-single-2.jpg','Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(3,'201','Kingfisher Double','Double Room',40.00,2,'A spacious double room with a large bed and soft lighting, made for couples or friends.','Free Wi-Fi, Air conditioning, Private bathroom, TV, Fridge','assets/images/room-double.jpg','Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(4,'202','Bluebird Double','Double Room',40.00,2,'A calm double room with a seating corner and a large window.','Free Wi-Fi, Air conditioning, Private bathroom, TV, Balcony','assets/images/room-double-2.jpg','Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(5,'301','Heron Deluxe','Deluxe Room',60.00,3,'A deluxe room with extra space, a sofa and a refined finish for guests who like more comfort.','Free Wi-Fi, Air conditioning, Private bathroom, TV, Fridge, Sofa, Breakfast','assets/images/room-deluxe.jpg','Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(6,'401','Royal Falcon Suite','VIP Suite',100.00,4,'Our best suite: a separate living area, a king-size bed and room for the whole family.','Free Wi-Fi, Air conditioning, Private bathroom, TV, Fridge, Living room, Breakfast, Room service','assets/images/room-suite.jpg','Active','2026-12-29 07:42:14','2026-12-29 07:42:14');
+/*!40000 ALTER TABLE `rooms` ENABLE KEYS */;
+
+/*!40000 ALTER TABLE `website_content` DISABLE KEYS */;
+INSERT INTO `website_content` (`id`, `page_name`, `section_name`, `content_key`, `content_value`, `content_type`, `sort_order`, `status`, `created_at`, `updated_at`) VALUES (1,'global','brand','hotel_name','Royyal Birdis Hotel','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(2,'global','brand','logo','assets/images/logo.svg','image',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(3,'global','brand','tagline','A calm place to land','text',3,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(4,'global','contact','company_email','sadamkeyow2@gmail.com','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(5,'global','contact','phone','+252 00 000 0000 (demo number)','text',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(6,'global','contact','address','Demo address, Mogadishu, Somalia','text',3,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(7,'global','contact','opening_hours','Reception is open 24 hours, every day','text',4,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(8,'global','navigation','nav_home','Home','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(9,'global','navigation','nav_rooms','Rooms','text',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(10,'global','navigation','nav_contact','Contact Us','text',3,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(11,'global','navigation','nav_login','Login','text',4,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(12,'global','navigation','nav_register','Register','text',5,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(13,'global','sidebar','sidebar_search_title','Find a room','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(14,'global','sidebar','sidebar_types_title','Room types','text',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(15,'global','sidebar','sidebar_help_title','Need help?','text',3,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(16,'global','footer','footer_about','Comfortable rooms, honest prices and simple online booking. You pay at the hotel.','textarea',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(17,'global','footer','footer_copyright','Royyal Birdis Hotel. University coursework project.','text',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(18,'home','hero','hero_title','Welcome to Royyal Birdis Hotel','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(19,'home','hero','hero_description','Choose your room, pick your dates and book in a few minutes. No online payment: you pay when you arrive.','textarea',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(20,'home','hero','hero_image','assets/images/hero.jpg','image',3,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(21,'home','hero','hero_button','Book Now','text',4,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(22,'home','intro','intro_title','Your stay, made simple','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(23,'home','intro','intro_text','Royyal Birdis Hotel offers single, double and deluxe rooms and a VIP suite. Every room has free Wi-Fi, air conditioning and a private bathroom.','textarea',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(24,'home','headings','featured_title','Featured rooms','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(25,'home','headings','facilities_title','Hotel facilities','text',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(26,'home','facilities','facility_wifi','Free Wi-Fi in every room','facility',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(27,'home','facilities','facility_reception','24-hour reception','facility',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(28,'home','facilities','facility_parking','Free guest parking','facility',3,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(29,'home','facilities','facility_breakfast','Breakfast for deluxe rooms and suites','facility',4,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(30,'home','facilities','facility_cleaning','Daily room cleaning','facility',5,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(31,'home','facilities','facility_security','Security day and night','facility',6,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(32,'rooms','headings','rooms_title','Our rooms','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(33,'rooms','headings','rooms_intro','Select your dates to see which rooms are free, then open a room to see the details and book it.','textarea',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(34,'contact','headings','contact_title','Contact us','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(35,'contact','headings','contact_intro','Do you have a question about a room or a booking? Write to us and we will answer by email.','textarea',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(36,'login','headings','login_title','Log in to your account','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(37,'login','headings','login_intro','Use your username and password to manage your bookings.','text',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(38,'register','headings','register_title','Create your account','text',1,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14'),(39,'register','headings','register_intro','Register once, then book a room whenever you like.','text',2,'Active','2026-12-29 07:42:14','2026-12-29 07:42:14');
+/*!40000 ALTER TABLE `website_content` ENABLE KEYS */;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+

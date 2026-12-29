@@ -1,0 +1,9 @@
+# Royyal Birdis Hotel - Apache settings
+Options -Indexes
+DirectoryIndex index.php
+
+# Folders and files that visitors must never open
+RedirectMatch 404 /(config|includes|database|scripts|tests|storage|vendor|frontend|\.git)(/|$)
+<FilesMatch "(^\.|\.(md|sql|lock|log|example)$|^composer\.)">
+  Require all denied
+</FilesMatch>

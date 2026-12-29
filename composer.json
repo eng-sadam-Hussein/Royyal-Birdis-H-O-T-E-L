@@ -1,0 +1,13 @@
+{
+  "name": "royyal-birdis/hotel-booking",
+  "description": "Royyal Birdis Hotel - Hotel Booking & Management System (university coursework)",
+  "type": "project",
+  "require": {
+    "php": ">=8.0",
+    "phpmailer/phpmailer": "^7.5"
+  },
+  "config": {
+    "platform": { "php": "8.0.30" },
+    "sort-packages": true
+  }
+}
