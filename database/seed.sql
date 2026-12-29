@@ -1,4 +1,4 @@
--- Royyal Birdis Hotel - DEMONSTRATION data (rooms and website texts only)
+-- Royyal Birdis Hotel - rooms and website texts
 -- No user accounts are stored here. The administrator is created with
 -- scripts/create_admin.php, customers register themselves.
 
@@ -15,10 +15,9 @@ INSERT INTO rooms (room_number, room_name, room_type, price_per_night, guest_cap
 INSERT INTO website_content (page_name, section_name, content_key, content_value, content_type, sort_order) VALUES
 ('global', 'brand', 'hotel_name', 'Royyal Birdis Hotel', 'text', 1),
 ('global', 'brand', 'logo', 'assets/images/logo.svg', 'image', 2),
-('global', 'brand', 'tagline', 'A calm place to land', 'text', 3),
 ('global', 'contact', 'company_email', 'sadamkeyow2@gmail.com', 'text', 1),
-('global', 'contact', 'phone', '+252 00 000 0000 (demo number)', 'text', 2),
-('global', 'contact', 'address', 'Demo address, Mogadishu, Somalia', 'text', 3),
+('global', 'contact', 'phone', '+252619818501', 'text', 2),
+('global', 'contact', 'address', 'Mogadishu, Somalia', 'text', 3),
 ('global', 'contact', 'opening_hours', 'Reception is open 24 hours, every day', 'text', 4),
 ('global', 'navigation', 'nav_home', 'Home', 'text', 1),
 ('global', 'navigation', 'nav_rooms', 'Rooms', 'text', 2),
@@ -29,7 +28,7 @@ INSERT INTO website_content (page_name, section_name, content_key, content_value
 ('global', 'sidebar', 'sidebar_types_title', 'Room types', 'text', 2),
 ('global', 'sidebar', 'sidebar_help_title', 'Need help?', 'text', 3),
 ('global', 'footer', 'footer_about', 'Comfortable rooms, honest prices and simple online booking. You pay at the hotel.', 'textarea', 1),
-('global', 'footer', 'footer_copyright', 'Royyal Birdis Hotel. University coursework project.', 'text', 2),
+('global', 'footer', 'footer_copyright', 'Royyal Birdis Hotel. All rights reserved.', 'text', 2),
 ('home', 'hero', 'hero_title', 'Welcome to Royyal Birdis Hotel', 'text', 1),
 ('home', 'hero', 'hero_description', 'Choose your room, pick your dates and book in a few minutes. No online payment: you pay when you arrive.', 'textarea', 2),
 ('home', 'hero', 'hero_image', 'assets/images/hero.jpg', 'image', 3),

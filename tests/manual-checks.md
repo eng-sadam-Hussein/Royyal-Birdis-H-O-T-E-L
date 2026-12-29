@@ -9,3 +9,6 @@
 | Layout on a computer (1280 px) and on a phone (375 px) | PASS |
 | `npm run build` | PASS |
 | Real email through Gmail | BLOCKED: the Google App Password is not set yet |
+| Real waiting time in the browser: warning after 4 minutes, "Session expired" after 5 minutes, login page after that | PASS |
+| `database/royyal_birdis_hotel.sql` imported into an empty MySQL 8.4 database | PASS |
+| Booking and cancelling with the React windows in the browser | PASS |

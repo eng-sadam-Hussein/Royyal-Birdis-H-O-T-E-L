@@ -101,7 +101,7 @@ erDiagram
 | `includes/` | Header, navigation, sidebar, footer, login, sessions, validation, bookings, email |
 | `assets/` | Stylesheet, scripts, pictures and the finished React build |
 | `frontend/` | React source code |
-| `database/` | SQL export, structure and demonstration data |
+| `database/` | SQL export, structure, rooms and texts, customers and bookings |
 | `tests/` | Automatic tests |
 
 ## Email
@@ -114,10 +114,10 @@ Bookings, confirmations, replies and password links are sent through Gmail. This
 
 ## Known limits
 
-- Hotel address, phone number, rooms and prices are demonstration data. The administrator can change them.
+- The 40 customers, their bookings and messages were written for this project; they are not real people. Their addresses end in example.com, so no email reaches a stranger, and nobody can log in with them until the administrator sets a password.
 - It was not possible to ask the lecturer whether React is accepted. For that reason every page and form also works with PHP only.
 - One hotel, one currency (US dollar) and one language (English).
 
-## Pictures
+## Pictures and font
 
-Room and hotel photos: [Unsplash](https://unsplash.com/license), free to use. Logo and icons: made for this project.
+Room and hotel photos: [Unsplash](https://unsplash.com/license), free to use. Font: [Archivo](assets/fonts/OFL.txt) ExtraLight, SIL Open Font License. Logo and icons: made for this project.

@@ -1,6 +1,6 @@
 # Test report
 
-Made by `tests/run.php` on 29 Dec 2026 10:53 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
+Made by `tests/run.php` on 29 Dec 2026 11:04 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
 
 **Automatic tests: 138 PASS, 0 FAIL.**
 
@@ -198,3 +198,18 @@ Emails were written to a folder during these tests, not sent through Gmail.
 |---|---|
 | React and Tailwind build is ready | PASS |
 | No PHP warnings or errors during the tests | PASS |
+
+## Checked by hand
+
+| Check | Result |
+|---|---|
+| Pages open through Apache (XAMPP), not only in the test server | PASS |
+| `config`, `includes`, `database`, `storage`, `tests`, `vendor` and `.git` cannot be opened in the browser | PASS |
+| A PHP file in `uploads` does not run | PASS |
+| phpMyAdmin reaches MySQL 8.4 on port 3307 (login page) | PASS |
+| Layout on a computer (1280 px) and on a phone (375 px) | PASS |
+| `npm run build` | PASS |
+| Real email through Gmail | BLOCKED: the Google App Password is not set yet |
+| Real waiting time in the browser: warning after 4 minutes, "Session expired" after 5 minutes, login page after that | PASS |
+| `database/royyal_birdis_hotel.sql` imported into an empty MySQL 8.4 database | PASS |
+| Booking and cancelling with the React windows in the browser | PASS |

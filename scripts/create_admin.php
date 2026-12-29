@@ -32,7 +32,7 @@ if ($exists) {
 } else {
     query(
         "INSERT INTO users (first_name, last_name, sex, username, password_hash, phone, email, role, status, must_change_password)
-         VALUES ('Royyal Birdis Hotel', 'Administrator', 'Male', 'admin', ?, '+252 000000000', ?, 'Admin', 'Active', 1)",
+         VALUES ('Royyal Birdis Hotel', 'Administrator', 'Male', 'admin', ?, '+252619818501', ?, 'Admin', 'Active', 1)",
         [$hash, config('hotel_email')]
     );
 }
