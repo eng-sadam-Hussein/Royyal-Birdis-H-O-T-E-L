@@ -199,6 +199,8 @@ label .hint { display: block; margin-top: .3rem; }
 .room-photo p { position: absolute; left: .9rem; top: .9rem; margin: 0; padding: .2rem .8rem; font-size: .92rem; border-radius: 99px; background: var(--white); }
 .room-photo .is-free { color: #166534; background: #DCFCE7; }
 .room-photo .is-booked { color: #991B1B; background: #FEE2E2; }
+.room-photo .media-count { top: auto; bottom: .9rem; display: flex; align-items: center; gap: .4rem; color: var(--white); background: rgba(15, 23, 42, .82); }
+.media-count .icon { width: 17px; height: 17px; }
 .room-body { display: flex; flex-direction: column; flex: 1; padding: 1.35rem; }
 .room-body h3 { margin-bottom: .4rem; font-size: 1.5rem; }
 .room-type { margin-bottom: .2rem; font-size: .97rem; color: var(--blue-dark); }
@@ -210,7 +212,11 @@ label .hint { display: block; margin-top: .3rem; }
 .room-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
 .room-actions .button { flex: 1 1 110px; padding-inline: .5rem; }
 .room-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1.75rem; margin-bottom: 2.5rem; padding: 1.5rem; background: var(--light); border-radius: var(--radius); }
-.room-details img { width: 100%; height: 300px; object-fit: cover; border-radius: 10px; }
+.media-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .6rem; align-content: start; }
+.media-grid > * { grid-column: span 2; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 10px; }
+.media-grid > :first-child, .media-grid video { grid-column: 1 / -1; }
+.media-grid img, .media-grid video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media-grid video { height: auto; aspect-ratio: 16 / 9; background: var(--navy); }
 .room-details form { grid-column: 1 / -1; }
 
 /* 7. Contact, login and register --------------------------------------------------- */
@@ -329,8 +335,13 @@ td small { display: block; font-size: .9rem; color: var(--gray); }
 .booking-change.notice { padding: .8rem 1rem; border: 1px solid #FDBA74; }
 .booking-change summary { width: fit-content; color: var(--blue-dark); cursor: pointer; }
 .booking-change form { margin-top: 1rem; align-items: end; }
-.room-view { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
-.room-view img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 10px; }
+.room-view { display: grid; align-items: start; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 1.5rem; margin-bottom: 1.5rem; }
+.media-edit { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 1.25rem; margin: 0 0 1rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; }
+.media-edit legend { padding: 0 .5rem; font-size: 1.2rem; }
+.media-edit .hint { grid-column: 1 / -1; margin: 0; }
+.media-edit > div { min-width: 0; }
+.media-edit img, .media-edit video { display: block; width: 100%; aspect-ratio: 3 / 2; margin-bottom: .6rem; object-fit: cover; border-radius: 10px; background: var(--light); }
+.media-edit input[type="file"] { max-width: 100%; }
 .room-view .facts { margin: 0; }
 .panel h3 { margin-top: 1rem; }
 .panel .toolbar:last-child { margin: 1.5rem 0 0; }
@@ -363,7 +374,20 @@ td small { display: block; font-size: .9rem; color: var(--gray); }
 .booking p { margin: 0 0 .25rem; color: var(--gray); }
 
 /* 10. Windows and messages --------------------------------------------------------------- */
-.room-modal-photo { height: clamp(170px, 36vh, 320px); }
+.gallery-main { position: relative; height: clamp(180px, 42vh, 400px); background: var(--navy); }
+.gallery-main img, .gallery-main video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gallery-main img { animation: gallery-in .35s ease; }
+@keyframes gallery-in { from { opacity: .35; } }
+.gallery-arrow { position: absolute; top: calc(50% - 22px); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--navy); background: rgba(255, 255, 255, .92); border: 0; border-radius: 50%; cursor: pointer; }
+.gallery-arrow:hover { background: var(--orange); }
+.gallery-arrow.is-left { left: .75rem; }
+.gallery-arrow.is-right { right: .75rem; }
+.gallery-count { position: absolute; left: .75rem; top: .75rem; padding: .1rem .75rem; color: var(--white); background: rgba(15, 23, 42, .82); border-radius: 99px; }
+.gallery-thumbs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; padding: .6rem .75rem 0; }
+.gallery-thumbs button { position: relative; aspect-ratio: 3 / 2; padding: 0; overflow: hidden; background: var(--light); border: 3px solid transparent; border-radius: 10px; cursor: pointer; }
+.gallery-thumbs button[aria-current="true"] { border-color: var(--orange); }
+.gallery-thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gallery-thumbs span { position: absolute; inset: 0; display: grid; place-items: center; color: var(--white); background: rgba(15, 23, 42, .5); }
 dialog { width: min(760px, 100% - 2rem); max-height: 90vh; max-height: 90dvh; padding: 1.75rem; color: var(--navy); border: 0; border-radius: 18px; overflow-y: auto; }
 dialog::backdrop { background: rgba(15, 23, 42, .65); }
 #password-dialog { width: min(460px, 100% - 2rem); }

@@ -403,6 +403,32 @@ $admin->open('admin/rooms.php?edit=' . $saved['id']);
 check('View a room', $admin->sees('A room made by the automatic test.'));
 $admin->send('admin/rooms.php', ['id' => $saved['id'], 'price_per_night' => '50'] + $room);
 check('Edit a room', value('SELECT price_per_night FROM rooms WHERE id = ?', [$saved['id']]) === '50.00');
+// A small MP4: only the boxes that hold the type and the length
+$clip = function (int $seconds): CURLFile {
+    $path = tempnam(sys_get_temp_dir(), 'rbh');
+    $mvhd = pack('Na4NNNNN', 108, 'mvhd', 0, 0, 0, 1000, $seconds * 1000) . str_repeat("\0", 80);
+    file_put_contents($path, pack('Na4a4Na4a4', 24, 'ftyp', 'isom', 512, 'isom', 'mp42') . pack('Na4', 116, 'moov') . $mvhd . pack('Na4', 16, 'mdat') . str_repeat("\0", 8));
+    register_shutdown_function(fn () => @unlink($path));
+    return new CURLFile($path, 'video/mp4', 'room.mp4');
+};
+$media = fn () => query('SELECT image, image_2, image_3, image_4, video FROM rooms WHERE id = ?', [$saved['id']])->fetch();
+$picture = new CURLFile($png, 'image/png', 'room.png');
+$admin->send('admin/rooms.php?edit=' . $saved['id'], ['id' => $saved['id'], 'image_2' => $picture, 'image_3' => $picture, 'image_4' => $picture, 'video' => $clip(15)] + $room, 'admin/rooms.php');
+$files = $media();
+check('Add picture 2, 3, 4 and a video of 15 seconds', count(array_filter($files, fn ($path) => $path && is_file("$root/$path"))) === 5 && str_ends_with((string) $files['video'], '.mp4') && $files['image'] === $saved['image']);
+$admin->send('admin/rooms.php?edit=' . $saved['id'], ['id' => $saved['id'], 'video' => $clip(16)] + $room, 'admin/rooms.php');
+check('A video of 16 seconds is refused', $admin->sees('Use at most 15 seconds') && $media() === $files);
+$admin->send('admin/rooms.php?edit=' . $saved['id'], ['id' => $saved['id'], 'video' => new CURLFile($fake, 'video/mp4', 'room.mp4')] + $room, 'admin/rooms.php');
+check('A PHP file with a video name is refused', $admin->sees('Use an MP4 video') && $media() === $files);
+$guest->open('api/rooms.php');
+$public = array_column(json_decode($guest->body, true)['rooms'], null, 'number');
+check('The room details have 4 photos and 1 video, for the new room and for every room of the hotel', count($public['501']['photos']) === 4 && $public['501']['video'] && min(array_map(fn ($one) => count($one['photos']), $public)) === 4 && !array_filter($public, fn ($one) => !$one['video']));
+$guest->open('rooms.php?room=' . $saved['id']);
+check('The details show the gallery without JavaScript', substr_count($guest->body, ', photo ') === 4 && $guest->sees('<video'));
+check('The six videos of the hotel are 15 seconds long', array_unique(array_map(fn ($path) => round(video_seconds($path), 1), glob("$project/frontend/assets/videos/*.mp4"))) === [15.0]);
+$admin->send('admin/rooms.php?edit=' . $saved['id'], ['id' => $saved['id'], 'remove_image_4' => '1'] + $room, 'admin/rooms.php');
+clearstatcache();
+check('Remove one picture: the file is deleted, the others stay', $media()['image_4'] === null && !is_file("$root/{$files['image_4']}") && is_file("$root/{$files['video']}"));
 $admin->send('admin/rooms.php', $room);
 check('A second room with the same number is refused', $admin->sees('This room number already exists.'));
 $admin->send('admin/rooms.php', ['id' => $saved['id'], 'price_per_night' => '-5', 'guest_capacity' => '0'] + $room);
@@ -412,7 +438,7 @@ $guest->open('rooms.php');
 check('A room under maintenance is not public', !$guest->sees('Test Room'));
 $admin->send('admin/rooms.php', ['action' => 'delete', 'id' => $saved['id']]);
 clearstatcache();
-check('Delete a room and its picture', !value('SELECT 1 FROM rooms WHERE id = ?', [$saved['id']]) && !is_file("$root/{$saved['image']}"));
+check('Delete a room, its pictures and its video', !value('SELECT 1 FROM rooms WHERE id = ?', [$saved['id']]) && !array_filter($files, fn ($path) => is_file("$root/$path")));
 
 // 7 ------------------------------------------------------------------------------
 section('Bookings');

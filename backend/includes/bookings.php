@@ -56,7 +56,7 @@ function find_rooms(array $filter = []): array
         $check_out = date('Y-m-d', strtotime('+1 day'));
     }
     $sql = "SELECT r.id, r.room_number, r.room_name, r.room_type, r.price_per_night, r.guest_capacity,
-                   r.description, r.facilities, r.image,
+                   r.description, r.facilities, r.image, r.image_2, r.image_3, r.image_4, r.video,
                    NOT EXISTS (SELECT 1 FROM bookings b WHERE b.room_id = r.id AND b.status IN ('Pending', 'Confirmed')
                                AND b.check_in < ? AND b.check_out > ?) AS available
             FROM rooms r WHERE r.status = 'Active'";
@@ -89,6 +89,8 @@ function room_for_browser(array $room): array
         'description' => $room['description'],
         'facilities' => array_values(array_filter(array_map('trim', explode(',', $room['facilities'])))),
         'image' => image_url($room['image']),
+        'photos' => room_photos($room),
+        'video' => room_video($room),
         'available' => (bool) $room['available'],
     ];
 }

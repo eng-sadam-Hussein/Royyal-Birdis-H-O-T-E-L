@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BedDouble, Check, Users, X } from 'lucide-react';
 import { callApi, page } from '../api.js';
 import Modal from './Modal.jsx';
+import RoomGallery from './RoomGallery.jsx';
 
 const DAY = 86400000;
 const addDays = (date, days) => new Date(Date.parse(date) + days * DAY).toISOString().slice(0, 10);
@@ -52,11 +53,11 @@ export default function RoomModal({ room, filter, today, customer, onClose }) {
   return (
     <Modal label={room.name} onClose={onClose} className="p-0">
       <div className="relative">
-        <img src={room.image} alt={room.name} className="room-modal-photo w-full object-cover" />
         <button type="button" aria-label="Close" onClick={onClose}
-          className="absolute right-3 top-3 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-white text-navy shadow-md">
+          className="absolute right-3 top-3 z-10 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-white text-navy shadow-md">
           <X size={22} />
         </button>
+        <RoomGallery room={room} />
       </div>
       <div className="p-6">
         <p className="room-type">{room.type}, room {room.number}</p>

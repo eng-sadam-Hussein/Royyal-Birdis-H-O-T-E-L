@@ -13,7 +13,7 @@
 
 ## What the system does
 
-**Public website (5 pages):** Home, Rooms and room details, Contact Us, Login, Register. Texts, menu labels, pictures, facilities and rooms are read from MySQL.
+**Public website (5 pages):** Home, Rooms and room details (4 photos and a 15-second video for each room), Contact Us, Login, Register. Texts, menu labels, pictures, facilities and rooms are read from MySQL.
 
 **Customers** register, log in, book a free room, see the total price, change the dates of a pending booking, ask for more nights when it is confirmed, write to the hotel and read the answer, and change their profile and password.
 
@@ -93,7 +93,7 @@ erDiagram
 | Table | Content |
 |---|---|
 | `users` | Administrators, staff and customers, hashed passwords and tokens |
-| `rooms` | Rooms with type, price, capacity, facilities and picture |
+| `rooms` | Rooms with type, price, capacity, facilities, four pictures and a video |
 | `bookings` | Reservations. Each belongs to one user and one room (foreign keys, `ON DELETE RESTRICT`) |
 | `messages` | Messages of the contact form and the replies |
 | `website_content` | Every editable text and picture of the website |
@@ -107,7 +107,7 @@ The project has three folders. The file `.htaccess` connects them, so visitors o
 | Folder | Content |
 |---|---|
 | `assets/css/style.css` | External stylesheet |
-| `assets/js/`, `assets/images/`, `assets/fonts/` | Small scripts, pictures, icons and the font |
+| `assets/js/`, `assets/images/`, `assets/videos/`, `assets/fonts/` | Small scripts, pictures, icons, room videos and the font |
 | `assets/build/` | Finished React and Tailwind files |
 | `src/` | React source code |
 
@@ -120,7 +120,7 @@ The project has three folders. The file `.htaccess` connects them, so visitors o
 | `api/` | Small JSON answers for React |
 | `config/` | `connection.php` and the example settings |
 | `includes/` | Header, navigation, sidebar, footer, login, sessions, validation, bookings, email |
-| `uploads/` | Pictures sent by users |
+| `uploads/` | Pictures and room videos sent by users |
 | `scripts/`, `tests/`, `docs/` | Account script, automatic tests, setup guide and reports |
 
 **`database/`: MySQL**
@@ -145,4 +145,4 @@ Bookings, confirmations, replies and password links are sent through Gmail. This
 
 ## Pictures and font
 
-Room and hotel photos: [Unsplash](https://unsplash.com/license), free to use. Font: [Archivo](frontend/assets/fonts/OFL.txt) ExtraLight, SIL Open Font License. Icons: [Lucide](https://lucide.dev), ISC License. Logo: made for this project.
+Room and hotel photos: [Unsplash](https://unsplash.com/license), free to use. The room videos are made from these photos. Font: [Archivo](frontend/assets/fonts/OFL.txt) ExtraLight, SIL Open Font License. Icons: [Lucide](https://lucide.dev), ISC License. Logo: made for this project.

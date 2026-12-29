@@ -69,7 +69,7 @@ include __DIR__ . '/includes/header.php';
     <div id="rooms-app"<?= $errors ? ' data-keep-php="1"' : '' ?>>
       <?php if ($selected): ?>
         <section class="room-details" id="room-details">
-          <img src="<?= image_url($selected['image']) ?>" alt="<?= e($selected['room_name']) ?>">
+          <?php $gallery_room = $selected; include __DIR__ . '/includes/room_gallery.php'; ?>
           <div>
             <p class="room-type"><?= e($selected['room_type']) ?>, room <?= e($selected['room_number']) ?></p>
             <h2><?= e($selected['room_name']) ?></h2>

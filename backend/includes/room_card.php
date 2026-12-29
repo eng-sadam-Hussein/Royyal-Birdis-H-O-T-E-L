@@ -9,6 +9,7 @@ $room_link = url('rooms.php?' . http_build_query(['room' => $room['id']] + $date
     <p class="<?= $room['available'] ? 'is-free' : 'is-booked' ?>">
       <?= $room['available'] ? 'Available' : 'Booked' ?> <?= $dates && get('check_out') ? 'for your dates' : 'today' ?>
     </p>
+    <p class="media-count"><?= icon('camera') ?><?= media_count($room) ?></p>
   </div>
   <div class="room-body">
     <p class="room-type"><?= e($room['room_type']) ?>, room <?= e($room['room_number']) ?></p>

@@ -9,8 +9,9 @@ if (!$can_edit && (is_post() || isset($_GET['new']) || isset($_GET['edit']))) {
 }
 $errors = [];
 $form = null;
+$media = ['image' => 'Main picture', 'image_2' => 'Picture 2', 'image_3' => 'Picture 3', 'image_4' => 'Picture 4', 'video' => 'Video'];
 $empty = ['id' => 0, 'room_number' => '', 'room_name' => '', 'room_type' => '', 'price_per_night' => '',
-          'guest_capacity' => '', 'description' => '', 'facilities' => '', 'image' => null, 'status' => 'Active'];
+          'guest_capacity' => '', 'description' => '', 'facilities' => '', 'image' => null, 'image_2' => null, 'image_3' => null, 'image_4' => null, 'video' => null, 'status' => 'Active'];
 
 if (is_post()) {
     check_csrf('admin/rooms.php');
@@ -25,7 +26,9 @@ if (is_post()) {
             flash('error', 'This room has bookings, so its history must stay. Set it to Inactive instead.');
         } else {
             query('DELETE FROM rooms WHERE id = ?', [$id]);
-            delete_upload($old['image']);
+            foreach ($media as $field => $label) {
+                delete_upload($old[$field]);
+            }
             flash('success', 'The room was deleted.');
         }
         redirect('admin/rooms.php');
@@ -36,22 +39,29 @@ if (is_post()) {
             $form[$field] = post($field);
         }
         $errors = validate_room($form, $id);
-        if ($error = upload_error('image')) {
-            $errors['image'] = $error;
+        foreach ($media as $field => $label) {
+            if ($error = $field === 'video' ? video_error($field) : upload_error($field)) {
+                $errors[$field] = $error;
+            }
         }
         if (!$errors) {
-            $image = save_upload('image', 'rooms');
+            // A new file replaces the old one. "Remove" empties the place, but a room always keeps its main picture.
+            foreach ($media as $field => $label) {
+                $form[$field] = save_upload($field, 'rooms') ?? ($field !== 'image' && post('remove_' . $field) ? null : $form[$field]);
+            }
             $values = [$form['room_number'], $form['room_name'], $form['room_type'], $form['price_per_night'], (int) $form['guest_capacity'],
-                       $form['description'], $form['facilities'], $image ?? $form['image'], $form['status']];
+                       $form['description'], $form['facilities'], $form['image'], $form['image_2'], $form['image_3'], $form['image_4'], $form['video'], $form['status']];
             if ($id) {
                 query('UPDATE rooms SET room_number = ?, room_name = ?, room_type = ?, price_per_night = ?, guest_capacity = ?,
-                       description = ?, facilities = ?, image = ?, status = ? WHERE id = ?', array_merge($values, [$id]));
-                if ($image) {
-                    delete_upload($old['image']);
+                       description = ?, facilities = ?, image = ?, image_2 = ?, image_3 = ?, image_4 = ?, video = ?, status = ? WHERE id = ?', array_merge($values, [$id]));
+                foreach ($media as $field => $label) {
+                    if ($old[$field] !== $form[$field]) {
+                        delete_upload($old[$field]);
+                    }
                 }
             } else {
-                query('INSERT INTO rooms (room_number, room_name, room_type, price_per_night, guest_capacity, description, facilities, image, status)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', $values);
+                query('INSERT INTO rooms (room_number, room_name, room_type, price_per_night, guest_capacity, description, facilities, image, image_2, image_3, image_4, video, status)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', $values);
             }
             flash('success', 'The room was saved.');
             redirect('admin/rooms.php');
@@ -100,8 +110,21 @@ include __DIR__ . '/../includes/dashboard_header.php';
       <label>Status <select name="status"><?= options(ROOM_STATUSES, $form['status']) ?></select><?= field_error($errors, 'status') ?></label>
       <label class="wide">Description <textarea name="description" rows="3" required minlength="10" maxlength="1000"><?= e($form['description']) ?></textarea><?= field_error($errors, 'description') ?></label>
       <label class="wide">Facilities (put a comma between them) <input name="facilities" maxlength="500" value="<?= e($form['facilities']) ?>"><?= field_error($errors, 'facilities') ?></label>
-      <label class="wide">Picture (JPG, PNG or WebP, up to 2 MB) <input type="file" name="image" accept="image/jpeg,image/png,image/webp"><?= field_error($errors, 'image') ?></label>
-      <?php if ($form['image']): ?><img class="preview" src="<?= image_url($form['image']) ?>" alt="Present picture"><?php endif; ?>
+      <fieldset class="wide media-edit">
+        <legend>4 pictures and 1 video</legend>
+        <p class="hint">Pictures: JPG, PNG or WebP, up to 2 MB each. Video: MP4, up to <?= MAX_VIDEO_SECONDS ?> seconds and 25 MB.</p>
+        <?php foreach ($media as $field => $label): ?>
+          <div>
+            <?php if ($field === 'video' && room_video($form)): ?>
+              <video controls muted playsinline preload="metadata" src="<?= room_video($form) ?>" aria-label="Present video"></video>
+            <?php else: ?>
+              <img src="<?= image_url($field === 'video' ? null : $form[$field]) ?>" alt="">
+            <?php endif; ?>
+            <label><?= $label ?> <input type="file" name="<?= $field ?>" accept="<?= $field === 'video' ? 'video/mp4' : 'image/jpeg,image/png,image/webp' ?>"><?= field_error($errors, $field) ?></label>
+            <?php if ($field !== 'image' && $form[$field]): ?><label class="check"><input type="checkbox" name="remove_<?= $field ?>" value="1"> Remove</label><?php endif; ?>
+          </div>
+        <?php endforeach; ?>
+      </fieldset>
       <div class="wide form-actions"><button class="button">Save room</button><a class="button button-light" href="<?= url('admin/rooms.php') ?>">Close</a></div>
     </form>
   </section>
@@ -109,7 +132,7 @@ include __DIR__ . '/../includes/dashboard_header.php';
   <section class="panel">
     <h2>Room <?= e($view['room_number'] . ' ' . $view['room_name']) ?> <?= badge($view['status']) ?></h2>
     <div class="room-view">
-      <img src="<?= image_url($view['image']) ?>" alt="<?= e($view['room_name']) ?>">
+      <?php $gallery_room = $view; include __DIR__ . '/../includes/room_gallery.php'; ?>
       <dl class="facts">
         <?php foreach (['Type' => $view['room_type'], 'Price per night' => money($view['price_per_night']), 'Guests' => 'up to ' . $view['guest_capacity'],
             'Today' => room_is_free((int) $view['id'], date('Y-m-d'), date('Y-m-d', strtotime('+1 day'))) ? 'Free' : 'Booked', 'Facilities' => $view['facilities']] as $label => $value): ?>

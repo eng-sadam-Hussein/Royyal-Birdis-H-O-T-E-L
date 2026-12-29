@@ -5,7 +5,7 @@
  */
 $path = rawurldecode((string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $backend = dirname(__DIR__);
-$types = ['css' => 'text/css', 'js' => 'text/javascript', 'svg' => 'image/svg+xml', 'jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'woff2' => 'font/woff2'];
+$types = ['css' => 'text/css', 'js' => 'text/javascript', 'svg' => 'image/svg+xml', 'jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'woff2' => 'font/woff2'];
 
 if (in_array($path, ['/', '/admin/', '/customer/'], true)) {
     $path .= 'index.php';

@@ -46,6 +46,26 @@ function image_url(?string $path): string
     return url('assets/images/placeholder.svg');
 }
 
+/** Links to the pictures of a room, at most four. Missing files are left out. */
+function room_photos(array $room): array
+{
+    $paths = array_filter([$room['image'], $room['image_2'], $room['image_3'], $room['image_4']], fn ($path) => $path && is_file(project_file($path)));
+    return $paths ? array_map('url', array_values($paths)) : [image_url(null)];
+}
+
+/** Link to the short video of a room, or null. */
+function room_video(array $room): ?string
+{
+    return $room['video'] && is_file(project_file($room['video'])) ? url($room['video']) : null;
+}
+
+/** "4 photos, 1 video" on the room cards. */
+function media_count(array $room): string
+{
+    $photos = count(room_photos($room));
+    return $photos . ($photos === 1 ? ' photo' : ' photos') . (room_video($room) ? ', 1 video' : '');
+}
+
 /** Go to another page of this project and stop. */
 function redirect(string $path): void
 {

@@ -1,8 +1,8 @@
 # Test report
 
-Made by `backend/tests/run.php` on 29 Dec 2026 13:10 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
+Made by `backend/tests/run.php` on 29 Dec 2026 13:21 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
 
-**Automatic tests: 186 PASS, 0 FAIL.**
+**Automatic tests: 193 PASS, 0 FAIL.**
 
 Emails were written to a folder during these tests, not sent through Gmail.
 
@@ -116,10 +116,17 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | Add a room with a picture | PASS |
 | View a room | PASS |
 | Edit a room | PASS |
+| Add picture 2, 3, 4 and a video of 15 seconds | PASS |
+| A video of 16 seconds is refused | PASS |
+| A PHP file with a video name is refused | PASS |
+| The room details have 4 photos and 1 video, for the new room and for every room of the hotel | PASS |
+| The details show the gallery without JavaScript | PASS |
+| The six videos of the hotel are 15 seconds long | PASS |
+| Remove one picture: the file is deleted, the others stay | PASS |
 | A second room with the same number is refused | PASS |
 | Wrong price and capacity are refused | PASS |
 | A room under maintenance is not public | PASS |
-| Delete a room and its picture | PASS |
+| Delete a room, its pictures and its video | PASS |
 
 ## Bookings
 

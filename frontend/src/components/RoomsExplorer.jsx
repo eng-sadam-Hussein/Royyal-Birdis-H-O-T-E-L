@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Users } from 'lucide-react';
+import { Camera, Users } from 'lucide-react';
 import { callApi } from '../api.js';
 import RoomModal from './RoomModal.jsx';
 
@@ -45,6 +45,9 @@ export default function RoomsExplorer({ rooms: firstRooms, selected, filter: fir
               <img src={room.image} alt={room.name} loading="lazy" width="400" height="260" />
               <p className={room.available ? 'is-free' : 'is-booked'}>
                 {room.available ? 'Available' : 'Booked'} {hasDates ? 'for your dates' : 'today'}
+              </p>
+              <p className="media-count">
+                <Camera className="icon" />{room.photos.length} photo{room.photos.length === 1 ? '' : 's'}{room.video && ', 1 video'}
               </p>
             </div>
             <div className="room-body">
