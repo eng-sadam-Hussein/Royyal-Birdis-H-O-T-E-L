@@ -1,0 +1,11 @@
+/* Tailwind for the React components. The PHP pages use assets/css/style.css. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) important;
+
+@theme {
+  --color-navy: #0F172A;
+  --color-brand: #2563EB;
+  --color-sky-soft: #EFF6FF;
+  --color-line: #DBE4F0;
+  --color-gray-text: #475569;
+}
