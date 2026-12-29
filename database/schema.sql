@@ -79,9 +79,10 @@ CREATE TABLE bookings (
   CONSTRAINT ck_bookings_dates CHECK (check_out > check_in)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 4. Contact form messages ----------------------------------------------------
+-- 4. Contact form messages (user_id is set when a customer was logged in) ------
 CREATE TABLE messages (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id INT UNSIGNED DEFAULT NULL,
   full_name VARCHAR(100) NOT NULL,
   email VARCHAR(120) NOT NULL,
   subject VARCHAR(150) NOT NULL,
@@ -91,7 +92,9 @@ CREATE TABLE messages (
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  KEY ix_messages_status (status)
+  KEY ix_messages_status (status),
+  KEY ix_messages_user (user_id),
+  CONSTRAINT fk_messages_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Every editable text and picture of the public website --------------------

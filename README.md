@@ -32,6 +32,18 @@
 - Pending and confirmed bookings block a room. A transaction with a locked row stops two people from booking the same room at the same moment.
 - Payment is at the hotel. There is no online payment.
 
+**Everything is connected**
+- A booking links to its customer and its room. The page of a customer shows all bookings and messages, the page of a room shows who booked it.
+- A message of a logged-in customer goes to the hotel. The answer comes by email and is also in the customer dashboard.
+- The menu shows how many bookings and messages are waiting, the dashboard shows who arrives and leaves today.
+
+**Emails (Gmail)**
+- New booking: hotel and customer. Confirmed: customer. Cancelled: the other side. Contact message: hotel. Answer and new password: customer.
+- An administrator sets up Gmail in Website Management, Email. A failed email never stops a booking.
+
+**All devices**
+- The layout fits phones, tablets, laptops and very large screens. Tables become cards when there is no room for the columns.
+
 **Sessions and cookies**
 - A session ends after 5 minutes without activity. A window warns one minute before.
 - "Remember me" logs a returning visitor in for 14 days, but never opens a session that expired.
@@ -57,16 +69,20 @@ PHP prints every page and handles every form. React only improves single parts: 
 |---|---|
 | ![Bookings](backend/docs/bookings.jpg) | ![Login of the hotel team](backend/docs/login.jpg) |
 
+![The website on a phone](backend/docs/phone.jpg)
+
 ## Database
 
 ```mermaid
 erDiagram
   users ||--o{ bookings : makes
   rooms ||--o{ bookings : "is booked in"
+  users |o--o{ messages : writes
   users { int id PK }
   rooms { int id PK }
   bookings { int id PK "" int user_id FK "" int room_id FK }
-  messages { int id PK }
+  messages { int id PK
+    int user_id FK }
   website_content { int id PK }
 ```
 

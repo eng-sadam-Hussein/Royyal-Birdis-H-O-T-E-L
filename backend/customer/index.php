@@ -12,6 +12,9 @@ if (is_post()) {
     if (post('action') === 'cancel') {
         // The user id is part of the check: nobody can cancel the booking of another customer.
         $error = change_booking_status((int) post('id'), 'Cancelled', $user_id);
+        if (!$error) {
+            send_booking_mail((int) post('id'), true);
+        }
         flash($error ? 'error' : 'success', $error ?? 'Your booking was cancelled.');
         redirect('customer/index.php');
     }
@@ -51,6 +54,9 @@ $list = paginate(
     8
 );
 
+// Only messages written while logged in: an email address alone does not prove who wrote them.
+$letters = query('SELECT subject, message, status, admin_reply FROM messages WHERE user_id = ? ORDER BY id DESC LIMIT 5', [$user_id])->fetchAll();
+
 $page = 'dashboard';
 $page_title = 'My bookings';
 $page_intro = 'Your stays at the hotel, and your profile.';
@@ -76,13 +82,29 @@ include __DIR__ . '/../includes/dashboard_header.php';
       <p><?= show_date($booking['check_in']) ?> to <?= show_date($booking['check_out']) ?>, <?= (int) $booking['total_nights'] ?> night(s), <?= (int) $booking['number_of_guests'] ?> guest(s)</p>
       <p><?= money($booking['price_per_night']) ?> per night, total <strong><?= money($booking['total_price']) ?></strong> (<?= e($booking['payment_method']) ?>)</p>
     </div>
+    <div class="booking-actions">
+    <a href="<?= url('rooms.php?room=' . $booking['room_id']) ?>"><?= in_array($booking['status'], ['Completed', 'Cancelled'], true) ? 'Book again' : 'View room' ?></a>
     <?php if ($booking['status'] === 'Pending'): ?>
       <?= action_button('cancel', (int) $booking['id'], 'Cancel booking', 'danger', 'Cancel booking ' . $booking['booking_reference'] . '?') ?>
     <?php endif; ?>
+    </div>
   </article>
 <?php endforeach; ?>
 <?php if (!$list['rows']): ?><p class="empty"><?= icon('bed') ?>You have no bookings yet. Choose a room to make your first one.</p><?php endif; ?>
 <?= $list['links'] ?>
+
+<?php if ($letters): ?>
+  <section class="panel letters">
+    <div class="section-head"><h2>My messages</h2><a class="more" href="<?= url('contact.php') ?>">Write to the hotel <?= icon('arrow') ?></a></div>
+    <?php foreach ($letters as $letter): ?>
+      <details<?= $letter['status'] === 'Replied' ? ' open' : '' ?>>
+        <summary><?= e($letter['subject']) ?> <?= badge($letter['status'] === 'Replied' ? 'Answered' : 'Waiting') ?></summary>
+        <p><?= nl2br(e($letter['message'])) ?></p>
+        <?php if ($letter['admin_reply']): ?><p class="notice"><?= icon('message') ?><span><?= nl2br(e($letter['admin_reply'])) ?></span></p><?php endif; ?>
+      </details>
+    <?php endforeach; ?>
+  </section>
+<?php endif; ?>
 
 <dialog id="profile-dialog"<?= $errors ? ' data-open-now' : '' ?> aria-labelledby="profile-title">
   <form method="post" enctype="multipart/form-data" class="form-grid" data-validate>

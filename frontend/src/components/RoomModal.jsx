@@ -52,7 +52,7 @@ export default function RoomModal({ room, filter, today, customer, onClose }) {
   return (
     <Modal label={room.name} onClose={onClose} className="p-0">
       <div className="relative">
-        <img src={room.image} alt={room.name} className="h-72 w-full object-cover" />
+        <img src={room.image} alt={room.name} className="room-modal-photo w-full object-cover" />
         <button type="button" aria-label="Close" onClick={onClose}
           className="absolute right-3 top-3 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-white text-navy shadow-md">
           <X size={22} />
@@ -78,7 +78,12 @@ export default function RoomModal({ room, filter, today, customer, onClose }) {
             <a className="button button-light" href={page.base + 'register.php'}>Create an account</a>
           </div>
         )}
-        {customer && !customer.canBook && <p className="notice">The hotel team creates bookings in the dashboard.</p>}
+        {customer && !customer.canBook && (
+          <div className="flex flex-wrap gap-3 border-0 border-t border-solid border-line pt-5">
+            <a className="button" href={page.base + 'admin/bookings.php?' + new URLSearchParams({ new: 1, room: room.id, check_in: form.check_in, check_out: form.check_out })}>Create a booking for a customer</a>
+            <a className="button button-light" href={page.base + 'admin/rooms.php?view=' + room.id}>Open in the dashboard</a>
+          </div>
+        )}
         {customer?.canBook && (
           <form onSubmit={submit} className="form-grid border-0 border-t border-solid border-line pt-5">
             <p className="wide m-0 text-sm">

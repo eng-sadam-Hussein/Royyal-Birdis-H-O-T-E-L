@@ -19,7 +19,7 @@ $section = '';
 function section(string $name): void
 {
     $GLOBALS['section'] = $name;
-    echo "\n$name\n";
+    printf("\n%s (after %.0f s)\n", $name, microtime(true) - $GLOBALS['started']);
 }
 
 function check(string $name, bool $ok, string $detail = ''): void
@@ -138,7 +138,7 @@ function day(int $days): string
 function mails(): array
 {
     $files = glob($GLOBALS['root'] . '/storage/test-mail/*.json');
-    natsort($files);
+    sort($files);
     return array_map(fn ($file) => json_decode(file_get_contents($file), true), array_values($files));
 }
 
@@ -179,6 +179,7 @@ foreach (['test-mail', 'test-sessions', 'throttle-test'] as $folder) {
 }
 clean_folders();
 @unlink("$root/storage/php-errors-test.log");
+@unlink("$root/config/mail.test.php");
 db()->exec('SET FOREIGN_KEY_CHECKS = 0');
 foreach (db()->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $table) {
     db()->exec("DROP TABLE `$table`");
@@ -428,6 +429,8 @@ check('Create a booking', $customer->code === 201 && $booking['status'] === 'Pen
 check('3 nights x $40 = $120, a price from the browser is ignored', $booking['total_nights'] == 3 && $booking['total_price'] === '120.00');
 $mail = mails()[0] ?? [];
 check('The hotel gets an email with Reply-To of the customer', ($mail['to'] ?? '') === 'sadamkeyow2@gmail.com' && $mail['reply_to'] === 'amina@example.com' && str_contains($mail['html'], $booking['booking_reference']) && $booking['email_notification_status'] === 'Sent');
+$mail = mails()[1] ?? [];
+check('The customer gets "we received your booking"', ($mail['to'] ?? '') === 'amina@example.com' && str_contains($mail['subject'], 'received'));
 $book($customer, $stay);
 check('Sending the same booking twice saves it once', $customer->code === 422 && (int) value('SELECT COUNT(*) FROM bookings') === 1);
 $other = (new Browser())->login('bilan', 'Secret123');
@@ -507,6 +510,9 @@ $admin->send('admin/bookings.php', ['action' => 'delete', 'id' => $booking['id']
 check('A confirmed booking cannot be deleted', (bool) value('SELECT 1 FROM bookings WHERE id = ?', [$booking['id']]));
 $admin->send('admin/bookings.php', ['action' => 'cancel', 'id' => $booking['id']]);
 check('Cancel a booking', value('SELECT status FROM bookings WHERE id = ?', [$booking['id']]) === 'Cancelled');
+$all_mails = mails();
+$mail = end($all_mails);
+check('The customer gets an email when the hotel cancels', $mail['to'] === 'amina@example.com' && str_contains($mail['subject'], 'cancelled'));
 check('A cancelled booking makes the room free again', room_is_free(3, day(9), day(12)));
 $staff->login('desk', 'Secret123', [], 'admin/login.php');
 $staff->send('admin/bookings.php', ['action' => 'delete', 'id' => $booking['id']]);
@@ -520,6 +526,9 @@ check('Delete a cancelled booking', !value('SELECT 1 FROM bookings WHERE id = ?'
 $mine = (int) value("SELECT id FROM bookings WHERE user_id = ? AND status = 'Pending' LIMIT 1", [$amina]);
 $customer->send('customer/index.php', ['action' => 'cancel', 'id' => $mine]);
 check('A customer cancels an own pending booking', value('SELECT status FROM bookings WHERE id = ?', [$mine]) === 'Cancelled');
+$all_mails = mails();
+$mail = end($all_mails);
+check('The hotel gets an email when a customer cancels', $mail['to'] === 'sadamkeyow2@gmail.com' && $mail['reply_to'] === 'amina@example.com' && str_contains($mail['subject'], 'cancelled'));
 $admin->send('admin/rooms.php', ['action' => 'delete', 'id' => 5]);
 check('A room with bookings cannot be deleted', (bool) value('SELECT 1 FROM rooms WHERE id = 5'));
 $admin->open('admin/index.php');
@@ -535,6 +544,46 @@ check('The booking stays when the mail server fails', $broken->code === 201 && $
 $admin->send('admin/bookings.php', ['action' => 'email', 'id' => $failed['id']]);
 check('Administrator can send the email again', value('SELECT email_notification_status FROM bookings WHERE id = ?', [$failed['id']]) === 'Sent');
 check('The error log has no password', !str_contains((string) @file_get_contents("$root/storage/php-errors-test.log"), 'not-a-real-password'));
+$mail_file = "$root/config/mail.test.php";
+$admin->send('admin/website.php?tab=email', ['action' => 'save_email', 'app_password' => 'too short']);
+check('A wrong App Password is refused', !is_file($mail_file) && $admin->sees('An App Password has 16 letters'));
+$admin->send('admin/website.php?tab=email', ['action' => 'save_email', 'app_password' => 'abcd efgh ijkl mnop']);
+$all_mails = mails();
+check('The App Password is saved and a test email follows', is_file($mail_file) && (require $mail_file) === 'abcdefghijklmnop' && str_contains(end($all_mails)['subject'], 'Test email'));
+check('The page never shows the saved App Password', !str_contains($admin->body, 'abcdefghijklmnop'));
+$admin->send('admin/website.php?tab=email', ['action' => 'remove_email']);
+clearstatcache();
+check('The App Password can be removed', !is_file($mail_file));
+$broken_admin = new Browser('http://127.0.0.1:8093/');
+$broken_admin->login('boss', 'Secret123', [], 'admin/login.php');
+$broken_admin->send('admin/website.php?tab=email', ['action' => 'save_email', 'app_password' => 'abcd efgh ijkl mnop']);
+clearstatcache();
+check('An App Password that does not work is not kept', !is_file($mail_file) && $broken_admin->sees('Gmail could not be reached'));
+$staff->open('admin/website.php?tab=email');
+check('Staff cannot open the email settings', !$staff->sees('App Password'));
+
+section('Connected pages');
+$admin->open('admin/users.php?view=' . $amina);
+check('Customer page shows the bookings of the customer', $admin->sees('Royal Falcon Suite') || $admin->sees('RBH-'));
+$admin->open('admin/rooms.php?view=1');
+check('Room page shows the bookings of the room', $admin->sees($failed['booking_reference']));
+$staff->open('admin/rooms.php?view=1');
+check('Staff can open the room page, without Edit', $staff->sees($failed['booking_reference']) && !str_contains($staff->body, 'rooms.php?edit='));
+$staff->open('admin/users.php?view=' . $amina);
+check('Staff cannot open the customer page', !$staff->sees('Registered'));
+$admin->open("admin/bookings.php?new=1&user=$amina&room=3&check_in=" . day(90) . '&check_out=' . day(91));
+check('"Create booking" fills in customer, room and dates', str_contains($admin->body, 'value="' . $amina . '" selected') && str_contains($admin->body, 'value="3" selected') && str_contains($admin->body, 'value="' . day(90) . '"'));
+$customer->send('contact.php', ['full_name' => 'Amina Test', 'email' => 'amina@example.com', 'subject' => 'Late arrival', 'message' => 'We arrive after midnight.']);
+$letter = query("SELECT * FROM messages WHERE subject = 'Late arrival'")->fetch();
+$all_mails = mails();
+check('A message of a customer is connected to the account and emailed to the hotel', $letter && (int) $letter['user_id'] === $amina && end($all_mails)['to'] === 'sadamkeyow2@gmail.com' && end($all_mails)['reply_to'] === 'amina@example.com');
+$admin->open('admin/index.php');
+check('The menu shows how many messages are new', str_contains($admin->body, 'title="new messages"'));
+$admin->send('admin/website.php?tab=messages', ['action' => 'reply_message', 'id' => $letter['id'], 'admin_reply' => 'Reception is open all night.']);
+$customer->open('customer/index.php');
+check('The customer reads the answer in the dashboard', $customer->sees('Reception is open all night.'));
+$other->open('customer/index.php');
+check('Other customers do not see it', !$other->sees('Reception is open all night.'));
 
 // 9 ------------------------------------------------------------------------------
 section('Password reset');

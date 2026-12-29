@@ -6,7 +6,7 @@
 | `config`, `includes`, `database`, `storage`, `tests`, `vendor` and `.git` cannot be opened in the browser | PASS |
 | A PHP file in `uploads` does not run | PASS |
 | phpMyAdmin reaches MySQL 8.4 on port 3307 (login page) | PASS |
-| Layout on a computer (1280 px) and on a phone (375 px) | PASS |
+| Layout measured on 28 pages at 11 screen sizes, from 320 x 568 to 3840 x 2160: nothing is wider than the screen, no cut titles or buttons, no console errors | PASS |
 | `npm run build` | PASS |
 | Real email through Gmail | BLOCKED: the Google App Password is not set yet |
 | Real waiting time in the browser: warning after 4 minutes, "Session expired" after 5 minutes, login page after that | PASS |

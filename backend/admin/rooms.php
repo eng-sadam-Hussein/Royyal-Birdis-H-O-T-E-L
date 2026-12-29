@@ -63,6 +63,8 @@ if (is_post()) {
     $form = query('SELECT * FROM rooms WHERE id = ?', [(int) get('edit')])->fetch() ?: null;
 }
 
+$view = isset($_GET['view']) ? query('SELECT * FROM rooms WHERE id = ?', [(int) get('view')])->fetch() : null;
+
 $where = 'FROM rooms WHERE 1 = 1';
 $params = [];
 if (get('q') !== '') {
@@ -103,6 +105,29 @@ include __DIR__ . '/../includes/dashboard_header.php';
       <div class="wide form-actions"><button class="button">Save room</button><a class="button button-light" href="<?= url('admin/rooms.php') ?>">Close</a></div>
     </form>
   </section>
+<?php elseif ($view): ?>
+  <section class="panel">
+    <h2>Room <?= e($view['room_number'] . ' ' . $view['room_name']) ?> <?= badge($view['status']) ?></h2>
+    <div class="room-view">
+      <img src="<?= image_url($view['image']) ?>" alt="<?= e($view['room_name']) ?>">
+      <dl class="facts">
+        <?php foreach (['Type' => $view['room_type'], 'Price per night' => money($view['price_per_night']), 'Guests' => 'up to ' . $view['guest_capacity'],
+            'Today' => room_is_free((int) $view['id'], date('Y-m-d'), date('Y-m-d', strtotime('+1 day'))) ? 'Free' : 'Booked', 'Facilities' => $view['facilities']] as $label => $value): ?>
+          <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
+        <?php endforeach; ?>
+      </dl>
+    </div>
+    <h3>Bookings of this room</h3>
+    <?php $history = booking_history('room_id', (int) $view['id']); include __DIR__ . '/../includes/booking_history.php'; ?>
+    <div class="toolbar">
+      <?php if ($view['status'] === 'Active'): ?>
+        <a class="button" href="<?= url('admin/bookings.php?new=1&room=' . $view['id']) ?>">Create booking</a>
+        <a class="button button-light" href="<?= url('rooms.php?room=' . $view['id']) ?>">View on the website</a>
+      <?php endif; ?>
+      <?php if ($can_edit): ?><a class="button button-light" href="<?= url('admin/rooms.php?edit=' . $view['id']) ?>">Edit</a><?php endif; ?>
+      <a class="button button-light" href="<?= url('admin/rooms.php') ?>">Close</a>
+    </div>
+  </section>
 <?php endif; ?>
 <form class="toolbar" method="get">
   <input type="search" name="q" placeholder="Search number, name or facility" aria-label="Search rooms" value="<?= e(get('q')) ?>">
@@ -118,7 +143,7 @@ include __DIR__ . '/../includes/dashboard_header.php';
       <?php foreach ($list['rows'] as $room): ?>
         <tr>
           <td><img class="thumb" src="<?= image_url($room['image']) ?>" alt=""></td>
-          <td><strong><?= e($room['room_number']) ?></strong> <?= e($room['room_name']) ?></td>
+          <td><a href="<?= url('admin/rooms.php?view=' . $room['id']) ?>"><?= e($room['room_number'] . ' ' . $room['room_name']) ?></a></td>
           <td><?= e($room['room_type']) ?></td>
           <td><?= money($room['price_per_night']) ?></td>
           <td><?= (int) $room['guest_capacity'] ?></td>

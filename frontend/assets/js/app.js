@@ -10,6 +10,26 @@ document.querySelectorAll('.nav-toggle').forEach((button) => {
   });
 });
 
+// Tables on every device: when a table is too wide for its place, the rows become cards.
+// Each cell then needs the name of its column.
+document.querySelectorAll('.table-wrap').forEach((wrap) => {
+  const names = [...wrap.querySelectorAll('thead th')].map((cell) => cell.textContent.trim());
+  wrap.querySelectorAll('tbody tr').forEach((row) => {
+    [...row.cells].forEach((cell, i) => { cell.dataset.label = names[i] || ''; });
+  });
+  const tooWide = () => wrap.scrollWidth > wrap.clientWidth + 1;
+  let width = 0;
+  const fit = () => {
+    if (wrap.clientWidth === width) return;
+    width = wrap.clientWidth;
+    wrap.classList.remove('short', 'cards');
+    if (tooWide()) wrap.classList.add('short');
+    if (tooWide() || width < 480) wrap.classList.replace('short', 'cards') || wrap.classList.add('cards');
+  };
+  new ResizeObserver(fit).observe(wrap);
+  document.fonts.ready.then(() => { width = 0; fit(); });
+});
+
 // Messages: close by hand; good news closes by itself
 document.querySelectorAll('.toast').forEach((toast) => {
   toast.querySelector('.toast-close').addEventListener('click', () => toast.remove());

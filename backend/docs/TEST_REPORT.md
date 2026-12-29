@@ -1,8 +1,8 @@
 # Test report
 
-Made by `backend/tests/run.php` on 29 Dec 2026 11:43 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
+Made by `backend/tests/run.php` on 29 Dec 2026 12:14 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
 
-**Automatic tests: 154 PASS, 0 FAIL.**
+**Automatic tests: 172 PASS, 0 FAIL.**
 
 Emails were written to a folder during these tests, not sent through Gmail.
 
@@ -128,6 +128,7 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | Create a booking | PASS |
 | 3 nights x $40 = $120, a price from the browser is ignored | PASS |
 | The hotel gets an email with Reply-To of the customer | PASS |
+| The customer gets "we received your booking" | PASS |
 | Sending the same booking twice saves it once | PASS |
 | Overlapping dates are refused | PASS |
 | Check-in in the past is refused | PASS |
@@ -153,11 +154,13 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | Mark a booking completed | PASS |
 | A confirmed booking cannot be deleted | PASS |
 | Cancel a booking | PASS |
+| The customer gets an email when the hotel cancels | PASS |
 | A cancelled booking makes the room free again | PASS |
 | Staff cannot delete a booking | PASS |
 | Staff creates and confirms a booking | PASS |
 | Delete a cancelled booking | PASS |
 | A customer cancels an own pending booking | PASS |
+| The hotel gets an email when a customer cancels | PASS |
 | A room with bookings cannot be deleted | PASS |
 | Dashboard numbers come from the database | PASS |
 
@@ -168,6 +171,26 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | The booking stays when the mail server fails | PASS |
 | Administrator can send the email again | PASS |
 | The error log has no password | PASS |
+| A wrong App Password is refused | PASS |
+| The App Password is saved and a test email follows | PASS |
+| The page never shows the saved App Password | PASS |
+| The App Password can be removed | PASS |
+| An App Password that does not work is not kept | PASS |
+| Staff cannot open the email settings | PASS |
+
+## Connected pages
+
+| Test | Result |
+|---|---|
+| Customer page shows the bookings of the customer | PASS |
+| Room page shows the bookings of the room | PASS |
+| Staff can open the room page, without Edit | PASS |
+| Staff cannot open the customer page | PASS |
+| "Create booking" fills in customer, room and dates | PASS |
+| A message of a customer is connected to the account and emailed to the hotel | PASS |
+| The menu shows how many messages are new | PASS |
+| The customer reads the answer in the dashboard | PASS |
+| Other customers do not see it | PASS |
 
 ## Password reset
 
@@ -223,7 +246,7 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | `config`, `includes`, `database`, `storage`, `tests`, `vendor` and `.git` cannot be opened in the browser | PASS |
 | A PHP file in `uploads` does not run | PASS |
 | phpMyAdmin reaches MySQL 8.4 on port 3307 (login page) | PASS |
-| Layout on a computer (1280 px) and on a phone (375 px) | PASS |
+| Layout measured on 28 pages at 11 screen sizes, from 320 x 568 to 3840 x 2160: nothing is wider than the screen, no cut titles or buttons, no console errors | PASS |
 | `npm run build` | PASS |
 | Real email through Gmail | BLOCKED: the Google App Password is not set yet |
 | Real waiting time in the browser: warning after 4 minutes, "Session expired" after 5 minutes, login page after that | PASS |

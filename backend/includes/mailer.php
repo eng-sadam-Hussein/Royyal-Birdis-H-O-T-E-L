@@ -5,17 +5,69 @@
  */
 use PHPMailer\PHPMailer\PHPMailer;
 
-/** Is a Google App Password filled in on this computer? */
+/**
+ * The Google App Password that the administrator saved in the dashboard (Website Management, Email).
+ * It is in its own file, which Git ignores and Apache never shows.
+ */
+function mail_password_file(): string
+{
+    return dirname(__DIR__) . '/config/mail.' . (config('app_env') === 'test' ? 'test' : 'local') . '.php';
+}
+
+function mail_password(): string
+{
+    $file = mail_password_file();
+    return str_replace(' ', '', (string) (is_file($file) ? require $file : config('mail_password')));
+}
+
+/** Save the App Password. An empty text removes it. */
+function save_mail_password(string $password): bool
+{
+    $file = mail_password_file();
+    if ($password === '') {
+        $done = !is_file($file) || unlink($file);
+    } else {
+        $done = (bool) file_put_contents($file, "<?php\n// Google App Password, saved from the dashboard. Never share this file.\nreturn " . var_export($password, true) . ";\n", LOCK_EX);
+    }
+    if (function_exists('opcache_invalidate')) {
+        @opcache_invalidate($file, true);
+    }
+    return $done;
+}
+
+/** Is an App Password filled in on this computer? */
 function mail_is_ready(): bool
 {
     return config('mail_mode') === 'file'
-        || (config('mail_password') !== '' && is_file(dirname(__DIR__) . '/vendor/autoload.php'));
+        || (mail_password() !== '' && is_file(dirname(__DIR__) . '/vendor/autoload.php'));
+}
+
+/** Why the last email failed, in plain words. */
+function mail_error(?string $technical = null): string
+{
+    static $text = '';
+    if ($technical !== null) {
+        $text = $technical === '' ? '' : 'The mail server did not accept the email. Please try again later.';
+        if (stripos($technical, 'authenticate') !== false) {
+            $text = 'Google did not accept the App Password. Make a new one for ' . config('mail_username') . ' and paste all 16 letters.';
+        } elseif (stripos($technical, 'connect') !== false) {
+            $text = 'Gmail could not be reached. Check the internet connection and try again.';
+        } elseif ($technical === 'example') {
+            $text = 'This is an example address (example.com), so nothing was sent.';
+        } elseif ($technical === 'setup') {
+            $text = 'Email is not set up yet: an administrator does this in Website Management, Email.';
+        }
+    }
+    return $text;
 }
 
 /** Send one HTML email. Returns true only when the mail server accepted it. */
 function send_mail(string $to, string $name, string $subject, string $html, string $reply_to = ''): bool
 {
+    static $mail = null;
+    mail_error('');
     if (!mail_is_ready()) {
+        mail_error('setup');
         error_log('Email not sent: no App Password is set on this computer');
         return false;
     }
@@ -24,20 +76,31 @@ function send_mail(string $to, string $name, string $subject, string $html, stri
         $folder = dirname(__DIR__) . '/storage/test-mail';
         @mkdir($folder, 0700, true);
         $data = ['to' => $to, 'subject' => $subject, 'html' => $html, 'reply_to' => $reply_to];
-        return (bool) file_put_contents($folder . '/' . microtime(true) . '-' . bin2hex(random_bytes(3)) . '.json', json_encode($data));
+        return (bool) file_put_contents($folder . '/' . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.json', json_encode($data));
+    }
+    // Nobody can receive mail at example.com. Gmail would only send back an error letter.
+    if (preg_match('/@example\.(com|org|net)$/i', $to)) {
+        mail_error('example');
+        return false;
     }
     require_once dirname(__DIR__) . '/vendor/autoload.php';
     try {
-        $mail = new PHPMailer(true);
-        $mail->isSMTP();
-        $mail->Host = config('mail_host');
-        $mail->Port = (int) config('mail_port');
-        $mail->SMTPAuth = true;
-        $mail->SMTPSecure = config('mail_encryption');
-        $mail->Username = config('mail_username');
-        $mail->Password = str_replace(' ', '', config('mail_password'));
-        $mail->Timeout = 15;
-        $mail->CharSet = 'UTF-8';
+        if ($mail === null) { // two emails of one page use the same connection
+            $mail = new PHPMailer(true);
+            $mail->isSMTP();
+            $mail->Host = config('mail_host');
+            $mail->Port = (int) config('mail_port');
+            $mail->SMTPAuth = true;
+            $mail->SMTPSecure = config('mail_encryption');
+            $mail->SMTPKeepAlive = true;
+            $mail->Username = config('mail_username');
+            $mail->Timeout = 10;
+            $mail->CharSet = 'UTF-8';
+        }
+        $mail->Password = mail_password();
+        $mail->clearAllRecipients();
+        $mail->clearReplyTos();
+        $mail->clearAttachments();
         $mail->setFrom(config('mail_username'), config('mail_from_name'));
         $mail->addAddress($to, $name);
         if ($reply_to !== '') {
@@ -54,6 +117,8 @@ function send_mail(string $to, string $name, string $subject, string $html, stri
         $mail->send();
         return true;
     } catch (Throwable $error) {
+        $mail = null;
+        mail_error($error->getMessage() ?: 'unknown');
         // Only the kind of problem is written, never the password.
         error_log('Email not sent: ' . preg_replace('/\s+/', ' ', $error->getMessage()));
         return false;
@@ -100,20 +165,32 @@ function booking_table(array $booking): string
 }
 
 /**
- * Send the email that belongs to the status of a booking and save the result:
- * Pending = message to the hotel, Confirmed = message to the customer.
+ * Send the emails that belong to the status of a booking and save the result.
+ * Pending: hotel and customer. Confirmed: customer.
+ * Cancelled: the other side, so the hotel when the customer cancelled, and the customer when the hotel did.
  */
-function send_booking_mail(int $booking_id): bool
+function send_booking_mail(int $booking_id, bool $by_customer = false): bool
 {
     $booking = find_booking($booking_id);
-    if (!$booking || !in_array($booking['status'], ['Pending', 'Confirmed'], true)) {
+    if (!$booking || !in_array($booking['status'], ['Pending', 'Confirmed', 'Cancelled'], true)) {
         return false;
     }
+    $dear = '<p>Dear ' . e($booking['customer_name']) . ', ';
     if ($booking['status'] === 'Pending') {
         $html = mail_layout('New booking request', '<p>A customer has sent a new booking. Please review it in the dashboard.</p>' . booking_table($booking));
         $sent = send_mail(config('hotel_email'), config('mail_from_name'), 'New booking ' . $booking['booking_reference'], $html, $booking['customer_email']);
+        if ($sent) {
+            $html = mail_layout('We received your booking', $dear . 'thank you for your booking. We check it and send you a second email when it is confirmed.</p>' . booking_table($booking));
+            send_mail($booking['customer_email'], $booking['customer_name'], 'Booking received ' . $booking['booking_reference'], $html);
+        }
+    } elseif ($booking['status'] === 'Cancelled' && $by_customer) {
+        $html = mail_layout('A customer cancelled a booking', '<p>The room is free again for these dates.</p>' . booking_table($booking));
+        $sent = send_mail(config('hotel_email'), config('mail_from_name'), 'Booking cancelled ' . $booking['booking_reference'], $html, $booking['customer_email']);
+    } elseif ($booking['status'] === 'Cancelled') {
+        $html = mail_layout('Your booking was cancelled', $dear . 'your booking was cancelled. Please contact us when you have a question or want other dates.</p>' . booking_table($booking));
+        $sent = send_mail($booking['customer_email'], $booking['customer_name'], 'Booking cancelled ' . $booking['booking_reference'], $html);
     } else {
-        $html = mail_layout('Your booking is confirmed', '<p>Dear ' . e($booking['customer_name']) . ', we look forward to your stay. You pay at the hotel.</p>' . booking_table($booking));
+        $html = mail_layout('Your booking is confirmed', $dear . 'we look forward to your stay. You pay at the hotel.</p>' . booking_table($booking));
         $sent = send_mail($booking['customer_email'], $booking['customer_name'], 'Booking confirmed ' . $booking['booking_reference'], $html);
     }
     query('UPDATE bookings SET email_notification_status = ? WHERE id = ?', [$sent ? 'Sent' : 'Failed', $booking_id]);

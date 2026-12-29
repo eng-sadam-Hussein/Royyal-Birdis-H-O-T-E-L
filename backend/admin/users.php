@@ -122,6 +122,8 @@ if (is_post()) {
     $form = query('SELECT * FROM users WHERE id = ?', [(int) get('edit')])->fetch() ?: null;
 }
 
+$view = isset($_GET['view']) ? query('SELECT * FROM users WHERE id = ?', [(int) get('view')])->fetch() : null;
+
 $where = 'FROM users WHERE 1 = 1';
 $params = [];
 if (get('q') !== '') {
@@ -161,6 +163,30 @@ include __DIR__ . '/../includes/dashboard_header.php';
       <div class="wide form-actions"><button class="button">Save user</button><a class="button button-light" href="<?= url('admin/users.php') ?>">Close</a></div>
     </form>
   </section>
+<?php elseif ($view): ?>
+  <section class="panel">
+    <h2><?= e($view['first_name'] . ' ' . $view['last_name']) ?> <?= badge($view['role']) ?> <?= badge($view['status']) ?></h2>
+    <dl class="facts">
+      <?php foreach (['Username' => $view['username'], 'Email' => $view['email'], 'Phone' => $view['phone'], 'Sex' => $view['sex'], 'Registered' => date('d M Y', strtotime($view['created_at']))] as $label => $value): ?>
+        <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
+      <?php endforeach; ?>
+    </dl>
+    <?php if ($view['role'] === 'Customer'): ?>
+      <h3>Bookings</h3>
+      <?php $history = booking_history('user_id', (int) $view['id']); include __DIR__ . '/../includes/booking_history.php'; ?>
+      <?php if ($letters = query('SELECT subject, status, created_at FROM messages WHERE user_id = ? ORDER BY id DESC LIMIT 5', [$view['id']])->fetchAll()): ?>
+        <h3>Messages</h3>
+        <?php foreach ($letters as $letter): ?>
+          <p><a href="<?= url('admin/website.php?tab=messages') ?>"><?= e($letter['subject']) ?></a>, <?= date('d M Y', strtotime($letter['created_at'])) ?> <?= badge($letter['status']) ?></p>
+        <?php endforeach; ?>
+      <?php endif; ?>
+    <?php endif; ?>
+    <div class="toolbar">
+      <?php if ($view['role'] === 'Customer' && $view['status'] === 'Active'): ?><a class="button" href="<?= url('admin/bookings.php?new=1&user=' . $view['id']) ?>">Create booking</a><?php endif; ?>
+      <a class="button button-light" href="<?= url('admin/users.php?edit=' . $view['id']) ?>">Edit</a>
+      <a class="button button-light" href="<?= url('admin/users.php') ?>">Close</a>
+    </div>
+  </section>
 <?php endif; ?>
 <form class="toolbar" method="get">
   <input type="search" name="q" placeholder="Name, username, email or phone" aria-label="Search users" value="<?= e(get('q')) ?>">
@@ -176,7 +202,7 @@ include __DIR__ . '/../includes/dashboard_header.php';
       <?php foreach ($list['rows'] as $row): ?>
         <tr>
           <td><?= (int) $row['id'] ?></td>
-          <td class="person"><img class="avatar" src="<?= image_url($row['profile_picture'] ?: 'assets/images/person.svg') ?>" alt=""><?= e($row['first_name'] . ' ' . $row['last_name']) ?></td>
+          <td class="person"><img class="avatar" src="<?= image_url($row['profile_picture'] ?: 'assets/images/person.svg') ?>" alt=""><a href="<?= url('admin/users.php?view=' . $row['id']) ?>"><?= e($row['first_name'] . ' ' . $row['last_name']) ?></a></td>
           <td><?= e($row['username']) ?></td>
           <td><?= e($row['email']) ?><small><?= e($row['phone']) ?></small></td>
           <td><?= badge($row['role']) ?></td>

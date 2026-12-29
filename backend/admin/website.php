@@ -3,7 +3,7 @@
 require __DIR__ . '/../includes/bootstrap.php';
 
 $user = require_role('Admin');
-$tabs = ['texts' => 'Texts', 'pictures' => 'Logo and pictures', 'facilities' => 'Facilities', 'messages' => 'Contact messages'];
+$tabs = ['texts' => 'Texts', 'pictures' => 'Logo and pictures', 'facilities' => 'Facilities', 'messages' => 'Contact messages', 'email' => 'Email'];
 $tab = isset($tabs[get('tab')]) ? get('tab') : 'texts';
 $back = 'admin/website.php?tab=' . $tab;
 
@@ -86,7 +86,33 @@ if (is_post()) {
                 'Re: ' . $message['subject'],
                 mail_layout('Answer to your message', '<p>Dear ' . e($message['full_name']) . ',</p><p>' . nl2br(e($reply)) . '</p><p style="color:#475569">Your message: ' . nl2br(e($message['message'])) . '</p>')
             );
-            flash($sent ? 'success' : 'warning', $sent ? 'The reply was sent by email.' : 'The reply was saved, but the email could not be sent.');
+            flash($sent ? 'success' : 'warning', $sent ? 'The reply was sent by email.' : 'The reply was saved, but not emailed. ' . mail_error());
+            break;
+
+        case 'save_email': // The password is kept only when Gmail accepts it
+            $password = preg_replace('/\s+/', '', (string) ($_POST['app_password'] ?? ''));
+            if (!preg_match('/^[a-z]{16}$/i', $password)) {
+                flash('error', 'An App Password has 16 letters. Copy it again from the Google page.');
+                break;
+            }
+            $old_password = is_file(mail_password_file()) ? mail_password() : '';
+            if (!save_mail_password($password)) {
+                flash('error', 'The password could not be saved on this computer.');
+                break;
+            }
+            // no break: a test email follows at once
+        case 'test_email':
+            $sent = send_mail(config('hotel_email'), config('mail_from_name'), 'Test email from the website',
+                mail_layout('Email works', '<p>This test was sent from the dashboard on ' . date('d M Y H:i') . '. Booking emails are sent the same way.</p>'));
+            if (!$sent && isset($old_password)) {
+                save_mail_password($old_password);
+            }
+            flash($sent ? 'success' : 'error', $sent ? 'Gmail accepted the test email. Look in the inbox of ' . config('hotel_email') . '.' : mail_error());
+            break;
+
+        case 'remove_email':
+            save_mail_password('');
+            flash('success', 'The App Password was removed from this computer.');
             break;
 
         case 'delete_message':
@@ -169,12 +195,41 @@ include __DIR__ . '/../includes/dashboard_header.php';
     <?php endforeach; ?>
   </section>
 
+<?php elseif ($tab === 'email'): ?>
+  <?php $ready = mail_is_ready(); ?>
+  <section class="panel">
+    <h2>Gmail <?= $ready ? badge('Ready') : badge('Not set up') ?></h2>
+    <p class="lead">The website sends booking, answer and password emails from <strong><?= e(config('mail_username')) ?></strong>.</p>
+    <?php if ($ready): ?>
+      <div class="toolbar">
+        <?= action_button('test_email', 0, 'Send a test email', 'button') ?>
+        <?= action_button('remove_email', 0, 'Remove the password', 'button button-light', 'Remove the App Password? The website then sends no emails.') ?>
+      </div>
+    <?php endif; ?>
+  </section>
+  <section class="panel">
+    <h2><?= $ready ? 'Use another App Password' : 'Set up Gmail' ?></h2>
+    <ol class="setup-steps">
+      <li>Turn on <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener">2-Step Verification</a> for <?= e(config('mail_username')) ?>.</li>
+      <li>Open <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">App passwords</a>, write the name "Hotel" and choose Create.</li>
+      <li>Copy the 16 letters, paste them here and save. A test email is sent to <?= e(config('hotel_email')) ?>.</li>
+    </ol>
+    <form method="post" class="stack narrow">
+      <?= csrf_field() ?><input type="hidden" name="action" value="save_email">
+      <label>Google App Password
+        <input type="password" name="app_password" required maxlength="40" autocomplete="off" spellcheck="false">
+        <small class="hint">Not your normal Gmail password. It stays in a private file on this computer and never goes to GitHub.</small>
+      </label>
+      <button class="button">Save and send a test email</button>
+    </form>
+  </section>
+
 <?php else: ?>
   <?php $list = paginate('*', 'FROM messages', [], "FIELD(status, 'New', 'Read', 'Replied'), created_at DESC", 10); ?>
   <?php foreach ($list['rows'] as $row): ?>
     <article class="panel">
       <h2><?= e($row['subject']) ?> <?= badge($row['status']) ?></h2>
-      <p class="hint"><?= e($row['full_name']) ?>, <a href="mailto:<?= e($row['email']) ?>"><?= e($row['email']) ?></a>, <?= date('d M Y H:i', strtotime($row['created_at'])) ?></p>
+      <p class="hint"><?php if ($row['user_id']): ?><a href="<?= url('admin/users.php?view=' . $row['user_id']) ?>"><?= e($row['full_name']) ?></a><?php else: ?><?= e($row['full_name']) ?><?php endif; ?>, <a href="mailto:<?= e($row['email']) ?>"><?= e($row['email']) ?></a>, <?= date('d M Y H:i', strtotime($row['created_at'])) ?></p>
       <p><?= nl2br(e($row['message'])) ?></p>
       <form method="post" class="stack">
         <?= csrf_field() ?><input type="hidden" name="action" value="reply_message"><input type="hidden" name="id" value="<?= (int) $row['id'] ?>">

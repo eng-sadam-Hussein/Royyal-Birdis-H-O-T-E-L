@@ -96,7 +96,9 @@ include __DIR__ . '/includes/header.php';
               <p class="wide hint">Total price = nights &times; <?= money($selected['price_per_night']) ?>. The hotel calculates it when you submit.</p>
               <button class="button wide">Submit Booking</button>
             </form>
-          <?php elseif (!$user): ?>
+          <?php elseif ($user): ?>
+            <p class="wide"><a class="button" href="<?= url('admin/bookings.php?new=1&room=' . $selected['id']) ?>">Create a booking for a customer</a></p>
+          <?php else: ?>
             <p class="wide">
               <a class="button" href="<?= url('login.php?next=' . urlencode('rooms.php?room=' . $selected['id'])) ?>">Log in to book this room</a>
               <a class="button button-light" href="<?= url('register.php') ?>">Create an account</a>

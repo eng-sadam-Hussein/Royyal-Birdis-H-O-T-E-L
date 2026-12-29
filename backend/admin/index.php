@@ -16,13 +16,13 @@ $numbers = [
 if (is_admin($user)) {
     $numbers[] = ['Total customers', query("SELECT COUNT(*) FROM users WHERE role = 'Customer'")->fetchColumn(), 'admin/users.php?role=Customer', 'users'];
 }
-$recent = query("SELECT b.id, b.booking_reference, b.check_in, b.check_out, b.total_price, b.status,
-                 CONCAT(u.first_name, ' ', u.last_name) AS customer_name, r.room_name
-                 FROM bookings b JOIN users u ON u.id = b.user_id JOIN rooms r ON r.id = b.room_id
-                 ORDER BY b.created_at DESC, b.id DESC LIMIT 6")->fetchAll();
+$history = booking_history('', 0, 6);
 $by_type = query("SELECT r.room_type AS label, COUNT(b.id) AS value FROM rooms r
                   LEFT JOIN bookings b ON b.room_id = r.id AND b.status <> 'Cancelled'
                   GROUP BY r.room_type ORDER BY MIN(r.price_per_night)")->fetchAll();
+$today_list = query("SELECT b.id, b.check_in, b.check_out, b.status, CONCAT(u.first_name, ' ', u.last_name) AS customer_name, r.room_number, r.room_name
+                     FROM bookings b JOIN users u ON u.id = b.user_id JOIN rooms r ON r.id = b.room_id
+                     WHERE b.status IN ('Pending', 'Confirmed') AND (b.check_in = ? OR b.check_out = ?) ORDER BY r.room_number", [$today, $today])->fetchAll();
 $new_messages = is_admin($user) ? (int) query("SELECT COUNT(*) FROM messages WHERE status = 'New'")->fetchColumn() : 0;
 
 $page = 'dashboard';
@@ -38,27 +38,24 @@ include __DIR__ . '/../includes/dashboard_header.php';
 <?php if ($new_messages): ?>
   <p class="notice"><?= icon('message') ?><a href="<?= url('admin/website.php?tab=messages') ?>"><?= $new_messages ?> new contact message(s)</a></p>
 <?php endif; ?>
+<?php if (is_admin($user) && !mail_is_ready()): ?>
+  <p class="notice"><?= icon('mail') ?><span>Emails are not sent yet. <a href="<?= url('admin/website.php?tab=email') ?>">Set up Gmail</a></span></p>
+<?php endif; ?>
 <div class="dash-columns">
   <section class="panel">
     <div class="section-head"><h2>Recent bookings</h2><a class="more" href="<?= url('admin/bookings.php') ?>">See all bookings <?= icon('arrow') ?></a></div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Reference</th><th>Customer</th><th>Room</th><th>Dates</th><th>Total</th><th>Status</th></tr></thead>
-        <tbody>
-          <?php foreach ($recent as $booking): ?>
-            <tr>
-              <td><a href="<?= url('admin/bookings.php?view=' . $booking['id']) ?>"><?= e($booking['booking_reference']) ?></a></td>
-              <td><?= e($booking['customer_name']) ?></td>
-              <td><?= e($booking['room_name']) ?></td>
-              <td><?= show_date($booking['check_in']) ?> to <?= show_date($booking['check_out']) ?></td>
-              <td><?= money($booking['total_price']) ?></td>
-              <td><?= badge($booking['status']) ?></td>
-            </tr>
-          <?php endforeach; ?>
-        </tbody>
-      </table>
-    </div>
-    <?php if (!$recent): ?><p class="empty">No bookings yet.</p><?php endif; ?>
+    <?php include __DIR__ . '/../includes/booking_history.php'; ?>
+  </section>
+  <div>
+  <section class="panel">
+    <h2>Arrivals and departures today</h2>
+    <?php foreach ($today_list as $stay): ?>
+      <a class="today" href="<?= url('admin/bookings.php?view=' . $stay['id']) ?>">
+        <?= badge($stay['check_in'] === $today ? 'Arrives' : 'Leaves') ?>
+        <span><?= e($stay['customer_name']) ?><small>Room <?= e($stay['room_number'] . ' ' . $stay['room_name']) ?></small></span>
+      </a>
+    <?php endforeach; ?>
+    <?php if (!$today_list): ?><p class="hint">Nobody arrives or leaves today.</p><?php endif; ?>
   </section>
   <section class="panel">
     <h2>Bookings by room type</h2>
@@ -68,5 +65,6 @@ include __DIR__ . '/../includes/dashboard_header.php';
     </div>
     <p class="hint">Cancelled bookings are not counted.</p>
   </section>
+  </div>
 </div>
 <?php include __DIR__ . '/../includes/dashboard_footer.php'; ?>

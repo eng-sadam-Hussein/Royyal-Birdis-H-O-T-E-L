@@ -44,7 +44,7 @@ Then open http://localhost/phpmyadmin/index.php?server=2 and log in as `rbh_app`
 
 1. Turn on 2-Step Verification for the hotel's Google account.
 2. Create an App Password at https://myaccount.google.com/apppasswords.
-3. Write the 16 letters in `backend\config\config.local.php` as `mail_password`. Never write them anywhere else.
+3. Log in as administrator, open Website Management, Email, paste the 16 letters and save. A test email follows at once. The password is kept in `backend\config\mail.local.php`, which Git ignores. Never write it anywhere else.
 
 ## 5. React (only to change it)
 

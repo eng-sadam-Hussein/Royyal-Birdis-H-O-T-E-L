@@ -156,6 +156,19 @@ function save_booking(int $id, int $user_id, int $room_id, string $check_in, str
     }
 }
 
+/** The latest bookings of one customer ("user_id") or one room ("room_id"), or of everybody. */
+function booking_history(string $column = '', int $id = 0, int $limit = 8): array
+{
+    $where = in_array($column, ['user_id', 'room_id'], true) ? "WHERE b.$column = ?" : '';
+    return query(
+        "SELECT b.id, b.booking_reference, b.check_in, b.check_out, b.total_price, b.status,
+                CONCAT(u.first_name, ' ', u.last_name) AS customer_name, r.room_name
+         FROM bookings b JOIN users u ON u.id = b.user_id JOIN rooms r ON r.id = b.room_id
+         $where ORDER BY b.created_at DESC, b.id DESC LIMIT $limit",
+        $where ? [$id] : []
+    )->fetchAll();
+}
+
 /** One booking together with its customer and room. */
 function find_booking(int $id): ?array
 {

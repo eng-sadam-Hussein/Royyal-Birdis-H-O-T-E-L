@@ -23,6 +23,14 @@ $menu = [
         'book' => ['rooms.php', 'Book a room', 'bed'],
     ],
 ][$user['role']];
+// Numbers in the menu: what is waiting for an answer
+$waiting = [];
+if (is_team($user)) {
+    $waiting['bookings'] = [(int) query("SELECT COUNT(*) FROM bookings WHERE status = 'Pending'")->fetchColumn(), 'pending'];
+}
+if (is_admin($user)) {
+    $waiting['website'] = [(int) query("SELECT COUNT(*) FROM messages WHERE status = 'New'")->fetchColumn(), 'new messages'];
+}
 $area = ['Admin' => 'Administration', 'Staff' => 'Staff area', 'Customer' => 'My account'][$user['role']];
 ?>
 <div class="dashboard">
@@ -34,10 +42,11 @@ $area = ['Admin' => 'Administration', 'Staff' => 'Staff area', 'Customer' => 'My
     <nav id="dash-menu" aria-label="Dashboard">
       <p class="dash-area"><?= e($area) ?></p>
       <?php foreach ($menu as $name => [$file, $label, $icon]): ?>
-        <a href="<?= url($file) ?>"<?= $page === $name ? ' class="active" aria-current="page"' : '' ?>><?= icon($icon) ?><?= e($label) ?></a>
+        <a href="<?= url($file) ?>"<?= $page === $name ? ' class="active" aria-current="page"' : '' ?>><?= icon($icon) ?><?= e($label) ?><?php if (!empty($waiting[$name][0])): ?><span class="count" title="<?= e($waiting[$name][1]) ?>"><?= $waiting[$name][0] ?></span><?php endif; ?></a>
       <?php endforeach; ?>
       <div class="dash-more">
         <a href="<?= url('index.php') ?>"><?= icon('external') ?>View website</a>
+        <?php if (!is_team($user)): ?><a href="<?= url('contact.php') ?>"><?= icon('message') ?>Write to the hotel</a><?php endif; ?>
         <a href="<?= url('login.php?change=1') ?>"><?= icon('key') ?>Change password</a>
         <form method="post" action="<?= url('logout.php') ?>"><?= csrf_field() ?><button><?= icon('logout') ?>Log out</button></form>
       </div>

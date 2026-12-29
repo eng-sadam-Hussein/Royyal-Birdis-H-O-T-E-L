@@ -21,15 +21,18 @@ if (is_post()) {
             $sent = send_booking_mail($id);
             flash($sent ? 'success' : 'warning', $sent
                 ? 'The booking is confirmed and the customer received an email.'
-                : 'The booking is confirmed, but the email could not be sent. You can send it again from the booking.');
+                : 'The booking is confirmed, but the customer got no email. ' . mail_error());
+        } elseif ($action === 'cancel') {
+            $sent = send_booking_mail($id);
+            flash('success', 'The booking is now cancelled.' . ($sent ? ' The customer received an email.' : ''));
         } else {
-            flash('success', 'The booking is now ' . strtolower($statuses[$action]) . '.');
+            flash('success', 'The booking is now completed.');
         }
         redirect('admin/bookings.php?view=' . $id);
     }
     if ($action === 'email') {
         $sent = send_booking_mail($id);
-        flash($sent ? 'success' : 'error', $sent ? 'The email was sent.' : 'The email could not be sent. Check the email settings and try again.');
+        flash($sent ? 'success' : 'error', $sent ? 'The email was sent.' : 'The email was not sent. ' . mail_error());
         redirect('admin/bookings.php?view=' . $id);
     }
     if ($action === 'delete') {
@@ -59,7 +62,8 @@ if (is_post()) {
         }
     }
 } elseif (isset($_GET['new'])) {
-    $form = ['id' => 0, 'user_id' => '', 'room_id' => '', 'check_in' => '', 'check_out' => '', 'number_of_guests' => '1'];
+    // The links "Create booking" of a customer and of a room fill in the form.
+    $form = ['id' => 0, 'user_id' => get('user'), 'room_id' => get('room'), 'check_in' => get('check_in'), 'check_out' => get('check_out'), 'number_of_guests' => '1'];
 } elseif (isset($_GET['edit'])) {
     $form = find_booking((int) get('edit'));
     if ($form && !in_array($form['status'], ['Pending', 'Confirmed'], true)) {
@@ -138,9 +142,10 @@ include __DIR__ . '/../includes/dashboard_header.php';
   <section class="panel">
     <h2>Booking <?= e($view['booking_reference']) ?> <?= badge($view['status']) ?></h2>
     <dl class="facts">
+      <div><dt>Customer</dt><dd><?php if (is_admin($user)): ?><a href="<?= url('admin/users.php?view=' . $view['user_id']) ?>"><?= e($view['customer_name']) ?></a><?php else: ?><?= e($view['customer_name']) ?><?php endif; ?></dd></div>
+      <div><dt>Room</dt><dd><a href="<?= url('admin/rooms.php?view=' . $view['room_id']) ?>"><?= e($view['room_number'] . ' ' . $view['room_name']) ?></a> (<?= e($view['room_type']) ?>)</dd></div>
       <?php foreach ([
-          'Customer' => $view['customer_name'], 'Email' => $view['customer_email'], 'Phone' => $view['customer_phone'],
-          'Room' => $view['room_number'] . ' ' . $view['room_name'] . ' (' . $view['room_type'] . ')',
+          'Email' => $view['customer_email'], 'Phone' => $view['customer_phone'],
           'Check-in' => show_date($view['check_in']), 'Check-out' => show_date($view['check_out']),
           'Guests' => $view['number_of_guests'], 'Total nights' => $view['total_nights'],
           'Price per night' => money($view['price_per_night']), 'Total price' => money($view['total_price']),
@@ -174,20 +179,20 @@ include __DIR__ . '/../includes/dashboard_header.php';
 </form>
 <div class="table-wrap panel">
   <table>
-    <thead><tr><th>Reference</th><th>Customer</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total</th><th>Status</th><th>Created</th><th>Email</th></tr></thead>
+    <thead><tr><th>Reference</th><th>Customer</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total</th><th>Status</th><th class="extra">Created</th><th class="extra">Email</th></tr></thead>
     <tbody>
       <?php foreach ($list['rows'] as $booking): ?>
         <tr>
           <td><a href="<?= url('admin/bookings.php?view=' . $booking['id']) ?>"><?= e($booking['booking_reference']) ?></a></td>
-          <td><?= e($booking['customer_name']) ?><small><?= e($booking['customer_email']) ?></small><small><?= e($booking['customer_phone']) ?></small></td>
-          <td><?= e($booking['room_number'] . ' ' . $booking['room_name']) ?></td>
+          <td><?php if (is_admin($user)): ?><a href="<?= url('admin/users.php?view=' . $booking['user_id']) ?>"><?= e($booking['customer_name']) ?></a><?php else: ?><?= e($booking['customer_name']) ?><?php endif; ?><small><?= e($booking['customer_email']) ?></small><small><?= e($booking['customer_phone']) ?></small></td>
+          <td><a href="<?= url('admin/rooms.php?view=' . $booking['room_id']) ?>"><?= e($booking['room_number'] . ' ' . $booking['room_name']) ?></a></td>
           <td><?= show_date($booking['check_in']) ?></td>
           <td><?= show_date($booking['check_out']) ?></td>
           <td><?= (int) $booking['total_nights'] ?></td>
           <td><?= money($booking['total_price']) ?></td>
           <td><?= badge($booking['status']) ?></td>
-          <td><?= date('d M Y', strtotime($booking['created_at'])) ?></td>
-          <td><?= badge($booking['email_notification_status']) ?></td>
+          <td class="extra"><?= date('d M Y', strtotime($booking['created_at'])) ?></td>
+          <td class="extra"><?= badge($booking['email_notification_status']) ?></td>
         </tr>
       <?php endforeach; ?>
     </tbody>

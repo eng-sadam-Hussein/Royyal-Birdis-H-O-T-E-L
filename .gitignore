@@ -4,6 +4,7 @@
 backend/config/config.local.php
 backend/config/config.test.php
 backend/config/config.production.php
+backend/config/mail.*.php
 
 # Dependencies that can be restored
 node_modules/
