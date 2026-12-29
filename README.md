@@ -2,15 +2,6 @@
 
 **Hotel Booking & Management System (RBH)**: a small hotel website where visitors look at rooms, customers register and book, and an administrator manages everything from a dashboard. Built with PHP and MySQL as university coursework.
 
-| | |
-|---|---|
-| University | Jamhuriya University of Science & Technology |
-| Faculty | Computer Science & IT |
-| Course | Web Application Development - PHP & MySQL |
-| Class | CA23s |
-| Deadline | 30 December 2026 |
-| Presentation | 2 January 2027 |
-
 ## Group members
 
 <!-- Replace these lines with the real names before you submit the link. -->
@@ -52,23 +43,6 @@ PHP prints every page and handles every form. React only improves single parts: 
 | Admin dashboard | Bookings |
 |---|---|
 | ![Dashboard](docs/dashboard.jpg) | ![Bookings](docs/bookings.jpg) |
-
-## How to run it
-
-The full steps for Windows are in [SETUP.md](SETUP.md). In short:
-
-1. Copy the project to `C:\xampp\htdocs\royyal-birdis-hotel`.
-2. Create an empty MySQL database and import `database/royyal_birdis_hotel.sql`.
-3. Copy `config/config.example.php` to `config/config.local.php` and fill in the database login.
-4. Run `composer install` for PHPMailer.
-5. Run `php scripts/create_admin.php`. It shows a temporary password for the user `admin`.
-6. Start Apache and open <http://localhost/royyal-birdis-hotel/>.
-
-| Page | Address |
-|---|---|
-| Website | http://localhost/royyal-birdis-hotel/ |
-| Admin dashboard | http://localhost/royyal-birdis-hotel/admin/ |
-| Customer dashboard | http://localhost/royyal-birdis-hotel/customer/ |
 
 ## Database
 
