@@ -120,13 +120,13 @@ if (is_post()) {
             flash('success', 'The message was deleted.');
             break;
     }
-    redirect($back);
+    redirect(post('back') === 'dashboard' ? 'admin/index.php' : $back);
 }
 
 $labels = ['global' => 'All pages', 'home' => 'Home', 'rooms' => 'Rooms', 'contact' => 'Contact Us', 'login' => 'Login', 'register' => 'Register'];
-$page = 'website';
-$page_title = 'Website Management';
-$page_intro = 'Everything visitors read and see on the public website.';
+$page = $tab === 'messages' ? 'messages' : 'website';
+$page_title = $tab === 'messages' ? 'Messages' : 'Website Management';
+$page_intro = $tab === 'messages' ? 'Read what guests write and answer them.' : 'Everything visitors read and see on the public website.';
 include __DIR__ . '/../includes/dashboard_header.php';
 ?>
 <nav class="tabs" aria-label="Website sections">
@@ -234,7 +234,7 @@ include __DIR__ . '/../includes/dashboard_header.php';
       <form method="post" class="stack">
         <?= csrf_field() ?><input type="hidden" name="action" value="reply_message"><input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
         <label>Your reply <textarea name="admin_reply" rows="3" required minlength="2" maxlength="2000"><?= e($row['admin_reply']) ?></textarea></label>
-        <button class="button">Save and send reply</button>
+        <button class="button button-green">Send reply</button>
       </form>
       <div class="toolbar">
         <?php if ($row['status'] !== 'Replied'): ?><?= action_button('read_message', (int) $row['id'], $row['status'] === 'New' ? 'Mark as read' : 'Mark as new') ?><?php endif; ?>

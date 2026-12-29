@@ -60,6 +60,7 @@ CREATE TABLE bookings (
   room_id INT UNSIGNED NOT NULL,
   check_in DATE NOT NULL,
   check_out DATE NOT NULL,
+  requested_check_out DATE DEFAULT NULL,
   number_of_guests TINYINT UNSIGNED NOT NULL,
   total_nights SMALLINT UNSIGNED NOT NULL,
   price_per_night DECIMAL(10,2) NOT NULL,

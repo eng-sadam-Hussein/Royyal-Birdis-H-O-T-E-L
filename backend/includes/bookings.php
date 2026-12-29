@@ -99,7 +99,7 @@ function room_for_browser(array $room): array
  * book the same room for the same night, even in the same second.
  * Returns ['id' => number] or ['errors' => list].
  */
-function save_booking(int $id, int $user_id, int $room_id, string $check_in, string $check_out, string $guests): array
+function save_booking(int $id, int $user_id, int $room_id, string $check_in, string $check_out, string $guests, array $open = ['Pending', 'Confirmed']): array
 {
     $errors = validate_booking($check_in, $check_out, $guests, $id > 0);
     if ($errors) {
@@ -111,8 +111,8 @@ function save_booking(int $id, int $user_id, int $room_id, string $check_in, str
         $room = query('SELECT * FROM rooms WHERE id = ? FOR UPDATE', [$room_id])->fetch();
         $old = $id ? query('SELECT * FROM bookings WHERE id = ? FOR UPDATE', [$id])->fetch() : null;
         $same_room = $old && (int) $old['room_id'] === $room_id;
-        if ($id && (!$old || !in_array($old['status'], ['Pending', 'Confirmed'], true))) {
-            $errors['room_id'] = 'Only pending and confirmed bookings can be changed.';
+        if ($id && (!$old || !in_array($old['status'], $open, true))) {
+            $errors['room_id'] = 'Only ' . strtolower(implode(' and ', $open)) . ' bookings can be changed.';
         } elseif (!$room || ($room['status'] !== 'Active' && !$same_room)) {
             $errors['room_id'] = 'This room cannot be booked at the moment.';
         } elseif ((int) $guests > (int) $room['guest_capacity']) {
@@ -134,8 +134,8 @@ function save_booking(int $id, int $user_id, int $room_id, string $check_in, str
         if ($id) {
             query(
                 'UPDATE bookings SET room_id = ?, check_in = ?, check_out = ?, number_of_guests = ?,
-                 total_nights = ?, price_per_night = ?, total_price = ? WHERE id = ?',
-                [$room_id, $check_in, $check_out, (int) $guests, $nights, $price, $total, $id]
+                 total_nights = ?, price_per_night = ?, total_price = ?, requested_check_out = IF(requested_check_out > ?, requested_check_out, NULL) WHERE id = ?',
+                [$room_id, $check_in, $check_out, (int) $guests, $nights, $price, $total, $check_out, $id]
             );
         } else {
             $reference = 'RBH-' . date('ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
@@ -154,6 +154,71 @@ function save_booking(int $id, int $user_id, int $room_id, string $check_in, str
         }
         throw $error;
     }
+}
+
+/** A customer changes the dates of an own booking that is still pending. Returns a list of errors. */
+function change_own_dates(int $id, int $user_id, string $check_in, string $check_out, string $guests): array
+{
+    $booking = find_booking($id);
+    if (!$booking || (int) $booking['user_id'] !== $user_id) {
+        return ['The booking was not found.'];
+    }
+    // validate_booking() is called here too, because a customer cannot choose a day in the past.
+    return validate_booking($check_in, $check_out, $guests)
+        ?: save_booking($id, $user_id, (int) $booking['room_id'], $check_in, $check_out, $guests, ['Pending'])['errors'] ?? [];
+}
+
+/**
+ * A customer with a confirmed booking asks to stay longer. The booking itself does not change
+ * until the hotel approves, so the customer never loses the confirmed days.
+ */
+function ask_to_stay_longer(int $id, int $user_id, string $check_out): ?string
+{
+    $booking = find_booking($id);
+    if (!$booking || (int) $booking['user_id'] !== $user_id) {
+        return 'The booking was not found.';
+    }
+    if ($booking['status'] !== 'Confirmed' || $booking['check_out'] < date('Y-m-d')) {
+        return 'Only a confirmed stay that is not over can be extended.';
+    }
+    $errors = validate_booking($booking['check_in'], $check_out, (string) $booking['number_of_guests'], true);
+    if ($errors) {
+        return implode(' ', $errors);
+    }
+    if ($check_out <= $booking['check_out']) {
+        return 'Choose a day after ' . show_date($booking['check_out']) . '.';
+    }
+    if (!room_is_free((int) $booking['room_id'], $booking['check_out'], $check_out, $id)) {
+        return 'Another guest has this room on these days. Please choose an earlier day or write to the hotel.';
+    }
+    query("UPDATE bookings SET requested_check_out = ? WHERE id = ? AND status = 'Confirmed'", [$check_out, $id]);
+    return null;
+}
+
+/** The hotel approves or declines the extra nights. Returns an error text or null. */
+function answer_longer_stay(int $id, bool $approve): ?string
+{
+    $booking = find_booking($id);
+    if (!$booking || !$booking['requested_check_out']) {
+        return 'This booking has no request for more nights.';
+    }
+    if (!$approve) {
+        query('UPDATE bookings SET requested_check_out = NULL WHERE id = ?', [$id]);
+        return null;
+    }
+    // The room is checked again and the new price is calculated by the same function as every booking.
+    $result = save_booking($id, (int) $booking['user_id'], (int) $booking['room_id'], $booking['check_in'], $booking['requested_check_out'], (string) $booking['number_of_guests'], ['Confirmed']);
+    return isset($result['errors']) ? implode(' ', $result['errors']) : null;
+}
+
+/** Everything that waits for a decision of the hotel: new bookings and requests for more nights. */
+function waiting_bookings(): array
+{
+    return query(
+        "SELECT b.*, CONCAT(u.first_name, ' ', u.last_name) AS customer_name, u.phone AS customer_phone, r.room_name, r.room_number
+         FROM bookings b JOIN users u ON u.id = b.user_id JOIN rooms r ON r.id = b.room_id
+         WHERE b.status = 'Pending' OR b.requested_check_out IS NOT NULL ORDER BY b.check_in, b.id LIMIT 20"
+    )->fetchAll();
 }
 
 /** The latest bookings of one customer ("user_id") or one room ("room_id"), or of everybody. */
@@ -203,7 +268,7 @@ function change_booking_status(int $id, string $new_status, int $only_user_id = 
     }
     // The old status is part of the condition: a second click changes nothing.
     $changed = query(
-        'UPDATE bookings SET status = ? WHERE id = ? AND status = ?',
+        'UPDATE bookings SET status = ?, requested_check_out = NULL WHERE id = ? AND status = ?',
         [$new_status, $id, $booking['status']]
     )->rowCount();
     return $changed ? null : 'The booking was changed by someone else. Please check it again.';

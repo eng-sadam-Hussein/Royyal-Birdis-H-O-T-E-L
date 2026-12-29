@@ -20,7 +20,7 @@ $room_link = url('rooms.php?' . http_build_query(['room' => $room['id']] + $date
     </p>
     <div class="room-actions">
       <a class="button button-light" href="<?= e($room_link) ?>">View Details</a>
-      <a class="button" href="<?= e($room_link) ?>">Book Now</a>
+      <a class="button button-orange" href="<?= e($room_link) ?>">Book Now</a>
     </div>
   </div>
 </article>

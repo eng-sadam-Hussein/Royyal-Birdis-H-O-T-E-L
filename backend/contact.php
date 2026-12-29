@@ -18,23 +18,8 @@ if (is_post()) {
     foreach ($form as $field => $value) {
         $form[$field] = post($field);
     }
-    $errors = validate_message($form);
-    $key = 'contact|' . client_ip();
-    if (!$errors && too_many_attempts($key, 5, 3600)) {
-        $errors['message'] = 'You sent several messages already. Please try again in one hour.';
-    }
+    $errors = save_message($form, $user);
     if (!$errors) {
-        add_attempt($key);
-        // A message of a logged-in customer is connected to the account, so the answer is also in the dashboard.
-        $customer_id = $user && $user['role'] === 'Customer' ? $user['id'] : null;
-        query('INSERT INTO messages (full_name, email, subject, message, user_id) VALUES (?, ?, ?, ?, ?)', array_merge(array_values($form), [$customer_id]));
-        send_mail(
-            config('hotel_email'),
-            config('mail_from_name'),
-            'New message: ' . $form['subject'],
-            mail_layout('New message from the website', '<p>From ' . e($form['full_name']) . ' (' . e($form['email']) . ')</p><p>' . nl2br(e($form['message'])) . '</p>'),
-            $form['email']
-        );
         flash('success', 'Thank you. Your message was sent to the hotel.');
         redirect('contact.php');
     }

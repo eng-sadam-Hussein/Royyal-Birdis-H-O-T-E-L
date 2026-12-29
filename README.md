@@ -15,14 +15,14 @@
 
 **Public website (5 pages):** Home, Rooms and room details, Contact Us, Login, Register. Texts, menu labels, pictures, facilities and rooms are read from MySQL.
 
-**Customers** register, log in, book a free room, see the total price, cancel a pending booking, and change their profile and password.
+**Customers** register, log in, book a free room, see the total price, change the dates of a pending booking, ask for more nights when it is confirmed, write to the hotel and read the answer, and change their profile and password.
 
 **The hotel team** has its own login page (`/admin/login.php`) with two kinds of accounts:
 
 | Section | Admin | Staff |
 |---|---|---|
 | Dashboard | Yes | Yes, without customer totals and messages |
-| Bookings | Create, show, change, delete | Create, show, change |
+| Bookings | Create, show, approve, change, delete | Create, show, approve, change |
 | Rooms | Add, show, change, delete | Show |
 | Users | Add, show, change, delete | No |
 | Website Management | Add, show, change, delete | No |
@@ -30,16 +30,20 @@
 **Booking rules**
 - Total nights = check-out date - check-in date. Total price = nights x price per night. PHP calculates both.
 - Pending and confirmed bookings block a room. A transaction with a locked row stops two people from booking the same room at the same moment.
+- Every new booking is Pending until the hotel approves it. Pending bookings are on top of the dashboard, with Approve and Reject.
+- A guest who wants to stay longer asks for a new check-out date. The confirmed days stay as they are until the hotel approves. Then PHP checks the room again and calculates the new total.
 - Payment is at the hotel. There is no online payment.
 
 **Everything is connected**
 - A booking links to its customer and its room. The page of a customer shows all bookings and messages, the page of a room shows who booked it.
 - A message of a logged-in customer goes to the hotel. The answer comes by email and is also in the customer dashboard.
-- The menu shows how many bookings and messages are waiting, the dashboard shows who arrives and leaves today.
+- The menu shows how many bookings and messages are waiting. On the dashboard the hotel approves bookings, answers messages and sees who arrives and leaves today.
 
 **Emails (Gmail)**
 - New booking: hotel and customer. Confirmed: customer. Cancelled: the other side. Contact message: hotel. Answer and new password: customer. The administrator can also write to a customer from the customer page.
 - An administrator sets up Gmail in Website Management, Email. A failed email never stops a booking.
+
+**Colours:** blue is the hotel and all links, orange is "book now" and everything that waits, green is free, approved or done.
 
 **All devices**
 - The layout fits phones, tablets, laptops and very large screens. Tables become cards when there is no room for the columns.

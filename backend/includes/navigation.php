@@ -21,7 +21,7 @@ $links = [
         <form method="post" action="<?= url('logout.php') ?>"><?= csrf_field() ?><button class="button button-light">Log out</button></form>
       <?php else: ?>
         <a href="<?= url('login.php') ?>"<?= ($page ?? '') === 'login' ? ' class="active" aria-current="page"' : '' ?>><?= e(content('global', 'nav_login', 'Login')) ?></a>
-        <a class="button" href="<?= url('register.php') ?>"><?= e(content('global', 'nav_register', 'Register')) ?></a>
+        <a class="button button-orange" href="<?= url('register.php') ?>"><?= e(content('global', 'nav_register', 'Register')) ?></a>
       <?php endif; ?>
     </div>
   </div>

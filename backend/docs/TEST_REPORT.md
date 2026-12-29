@@ -1,8 +1,8 @@
 # Test report
 
-Made by `backend/tests/run.php` on 29 Dec 2026 12:16 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
+Made by `backend/tests/run.php` on 29 Dec 2026 13:10 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
 
-**Automatic tests: 173 PASS, 0 FAIL.**
+**Automatic tests: 186 PASS, 0 FAIL.**
 
 Emails were written to a folder during these tests, not sent through Gmail.
 
@@ -142,10 +142,22 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | The rooms page shows which room is booked | PASS |
 | The PHP booking form works without JavaScript | PASS |
 | Two bookings in the same moment: only one is saved (5 rounds) | PASS |
+| A customer changes the dates of a pending booking, the price is counted again | PASS |
+| A day in the past is refused | PASS |
+| A customer cannot change the dates of another customer | PASS |
+| The dashboard shows the pending booking with Approve | PASS |
 | A customer cannot cancel the booking of another customer | PASS |
 | A customer does not see the bookings of others | PASS |
 | Administrator confirms, the customer gets an email | PASS |
 | A confirmed booking cannot be cancelled by the customer | PASS |
+| Confirmed dates cannot be changed without the hotel | PASS |
+| A customer cannot extend the stay of another customer | PASS |
+| More nights must be after the present check-out | PASS |
+| More nights are refused when another guest has the room | PASS |
+| A customer asks for more nights, the booking stays the same and the hotel gets an email | PASS |
+| A customer cannot approve the own request | PASS |
+| The hotel declines: the confirmed stay does not change | PASS |
+| The hotel approves: new check-out, nights and total, and the customer gets an email | PASS |
 | A stay in the future cannot be completed | PASS |
 | Edit a booking: nights and price are counted again | PASS |
 | Administrator books for a customer | PASS |
@@ -189,6 +201,7 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | "Create booking" fills in customer, room and dates | PASS |
 | A message of a customer is connected to the account and emailed to the hotel | PASS |
 | The menu shows how many messages are new | PASS |
+| The dashboard shows the text of the message with a reply box | PASS |
 | The customer reads the answer in the dashboard | PASS |
 | Administrator writes an email to a customer, the answer goes to the hotel | PASS |
 | Other customers do not see it | PASS |

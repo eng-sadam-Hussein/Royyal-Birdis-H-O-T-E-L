@@ -57,7 +57,7 @@ export default function RoomsExplorer({ rooms: firstRooms, selected, filter: fir
               </p>
               <div className="room-actions">
                 <button className="button button-light" onClick={() => setOpen(room)}>View Details</button>
-                <button className="button" onClick={() => setOpen(room)}>Book Now</button>
+                <button className="button button-orange" onClick={() => setOpen(room)}>Book Now</button>
               </div>
             </div>
           </article>

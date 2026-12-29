@@ -99,7 +99,7 @@ export default function RoomModal({ room, filter, today, customer, onClose }) {
                 {nights} night{nights === 1 ? '' : 's'} &times; ${room.price.toFixed(2)}
                 <strong className="ml-3 text-xl">Total ${(nights * room.price).toFixed(2)}</strong>
               </span>
-              <button className="button" disabled={sending}>{sending ? 'Saving...' : 'Submit Booking'}</button>
+              <button className="button button-orange" disabled={sending}>{sending ? 'Saving...' : 'Submit Booking'}</button>
             </div>
           </form>
         )}

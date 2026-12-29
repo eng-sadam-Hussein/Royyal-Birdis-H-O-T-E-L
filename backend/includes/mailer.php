@@ -164,6 +164,17 @@ function booking_table(array $booking): string
     return $html . '</table>';
 }
 
+/** One email about a booking, to the hotel or to the customer. The answer goes to the other side. */
+function mail_about_booking(array $booking, bool $to_hotel, string $subject, string $title, string $text): bool
+{
+    $hello = $to_hotel ? '' : 'Dear ' . $booking['customer_name'] . ', ';
+    $html = mail_layout($title, '<p>' . e($hello . $text) . '</p>' . booking_table($booking));
+    $subject .= ' ' . $booking['booking_reference'];
+    return $to_hotel
+        ? send_mail(config('hotel_email'), config('mail_from_name'), $subject, $html, $booking['customer_email'])
+        : send_mail($booking['customer_email'], $booking['customer_name'], $subject, $html, config('hotel_email'));
+}
+
 /**
  * Send the emails that belong to the status of a booking and save the result.
  * Pending: hotel and customer. Confirmed: customer.
@@ -175,26 +186,50 @@ function send_booking_mail(int $booking_id, bool $by_customer = false): bool
     if (!$booking || !in_array($booking['status'], ['Pending', 'Confirmed', 'Cancelled'], true)) {
         return false;
     }
-    $dear = '<p>Dear ' . e($booking['customer_name']) . ', ';
     if ($booking['status'] === 'Pending') {
-        $html = mail_layout('New booking request', '<p>A customer has sent a new booking. Please review it in the dashboard.</p>' . booking_table($booking));
-        $sent = send_mail(config('hotel_email'), config('mail_from_name'), 'New booking ' . $booking['booking_reference'], $html, $booking['customer_email']);
+        $sent = mail_about_booking($booking, true, 'New booking', 'New booking request', 'A customer has sent a new booking. Please approve it in the dashboard.');
         if ($sent) {
-            $html = mail_layout('We received your booking', $dear . 'thank you for your booking. We check it and send you a second email when it is confirmed.</p>' . booking_table($booking));
-            send_mail($booking['customer_email'], $booking['customer_name'], 'Booking received ' . $booking['booking_reference'], $html);
+            mail_about_booking($booking, false, 'Booking received', 'We received your booking', 'thank you for your booking. We check it and send you a second email when it is confirmed.');
         }
-    } elseif ($booking['status'] === 'Cancelled' && $by_customer) {
-        $html = mail_layout('A customer cancelled a booking', '<p>The room is free again for these dates.</p>' . booking_table($booking));
-        $sent = send_mail(config('hotel_email'), config('mail_from_name'), 'Booking cancelled ' . $booking['booking_reference'], $html, $booking['customer_email']);
-    } elseif ($booking['status'] === 'Cancelled') {
-        $html = mail_layout('Your booking was cancelled', $dear . 'your booking was cancelled. Please contact us when you have a question or want other dates.</p>' . booking_table($booking));
-        $sent = send_mail($booking['customer_email'], $booking['customer_name'], 'Booking cancelled ' . $booking['booking_reference'], $html);
+    } elseif ($booking['status'] === 'Confirmed') {
+        $sent = mail_about_booking($booking, false, 'Booking confirmed', 'Your booking is confirmed', 'we look forward to your stay. You pay at the hotel.');
+    } elseif ($by_customer) {
+        $sent = mail_about_booking($booking, true, 'Booking cancelled', 'A customer cancelled a booking', 'The room is free again for these dates.');
     } else {
-        $html = mail_layout('Your booking is confirmed', $dear . 'we look forward to your stay. You pay at the hotel.</p>' . booking_table($booking));
-        $sent = send_mail($booking['customer_email'], $booking['customer_name'], 'Booking confirmed ' . $booking['booking_reference'], $html);
+        $sent = mail_about_booking($booking, false, 'Booking cancelled', 'Your booking was cancelled', 'your booking was cancelled. Please write to us when you have a question or want other dates.');
     }
     query('UPDATE bookings SET email_notification_status = ? WHERE id = ?', [$sent ? 'Sent' : 'Failed', $booking_id]);
     return $sent;
+}
+
+/**
+ * Save a message to the hotel and email it. Used by the contact page and by the customer dashboard.
+ * Returns a list of errors, empty when the message was saved.
+ */
+function save_message(array $form, ?array $user): array
+{
+    $errors = validate_message($form);
+    $key = 'contact|' . client_ip();
+    if (!$errors && too_many_attempts($key, 5, 3600)) {
+        $errors['message'] = 'You sent several messages already. Please try again in one hour.';
+    }
+    if ($errors) {
+        return $errors;
+    }
+    add_attempt($key);
+    // A message of a logged-in customer is connected to the account, so the answer is also in the dashboard.
+    query(
+        'INSERT INTO messages (full_name, email, subject, message, user_id) VALUES (?, ?, ?, ?, ?)',
+        [$form['full_name'], $form['email'], $form['subject'], $form['message'], $user && $user['role'] === 'Customer' ? $user['id'] : null]
+    );
+    send_mail(
+        config('hotel_email'),
+        config('mail_from_name'),
+        'New message: ' . $form['subject'],
+        mail_layout('New message from the website', '<p>From ' . e($form['full_name']) . ' (' . e($form['email']) . ')</p><p>' . nl2br(e($form['message'])) . '</p>'),
+        $form['email']
+    );
+    return [];
 }
 
 /** Create a reset link that works once, for 30 minutes. Only its hash is saved. */

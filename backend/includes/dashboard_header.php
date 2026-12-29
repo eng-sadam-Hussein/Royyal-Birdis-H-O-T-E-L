@@ -11,6 +11,7 @@ $menu = [
         'bookings' => ['admin/bookings.php', 'Bookings', 'calendar'],
         'rooms' => ['admin/rooms.php', 'Rooms', 'bed'],
         'users' => ['admin/users.php', 'Users', 'users'],
+        'messages' => ['admin/website.php?tab=messages', 'Messages', 'message'],
         'website' => ['admin/website.php', 'Website Management', 'globe'],
     ],
     'Staff' => [
@@ -26,10 +27,10 @@ $menu = [
 // Numbers in the menu: what is waiting for an answer
 $waiting = [];
 if (is_team($user)) {
-    $waiting['bookings'] = [(int) query("SELECT COUNT(*) FROM bookings WHERE status = 'Pending'")->fetchColumn(), 'pending'];
+    $waiting['bookings'] = [(int) query("SELECT COUNT(*) FROM bookings WHERE status = 'Pending' OR requested_check_out IS NOT NULL")->fetchColumn(), 'waiting for approval'];
 }
 if (is_admin($user)) {
-    $waiting['website'] = [(int) query("SELECT COUNT(*) FROM messages WHERE status = 'New'")->fetchColumn(), 'new messages'];
+    $waiting['messages'] = [(int) query("SELECT COUNT(*) FROM messages WHERE status = 'New'")->fetchColumn(), 'new messages'];
 }
 $area = ['Admin' => 'Administration', 'Staff' => 'Staff area', 'Customer' => 'My account'][$user['role']];
 ?>

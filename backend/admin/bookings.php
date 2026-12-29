@@ -10,6 +10,7 @@ if (is_post()) {
     check_csrf('admin/bookings.php');
     $id = (int) post('id');
     $action = post('action');
+    $next = post('back') === 'dashboard' ? 'admin/index.php' : 'admin/bookings.php?view=' . $id;
     $statuses = ['confirm' => 'Confirmed', 'cancel' => 'Cancelled', 'complete' => 'Completed'];
 
     if (isset($statuses[$action])) {
@@ -20,15 +21,27 @@ if (is_post()) {
             // The booking stays confirmed even when the email fails.
             $sent = send_booking_mail($id);
             flash($sent ? 'success' : 'warning', $sent
-                ? 'The booking is confirmed and the customer received an email.'
-                : 'The booking is confirmed, but the customer got no email. ' . mail_error());
+                ? 'The booking is approved and the customer received an email.'
+                : 'The booking is approved, but the customer got no email. ' . mail_error());
         } elseif ($action === 'cancel') {
             $sent = send_booking_mail($id);
             flash('success', 'The booking is now cancelled.' . ($sent ? ' The customer received an email.' : ''));
         } else {
             flash('success', 'The booking is now completed.');
         }
-        redirect('admin/bookings.php?view=' . $id);
+        redirect($next);
+    }
+    if ($action === 'approve_nights' || $action === 'decline_nights') {
+        $approve = $action === 'approve_nights';
+        $error = answer_longer_stay($id, $approve);
+        if ($error) {
+            flash('error', $error);
+        } else {
+            $sent = mail_about_booking(find_booking($id), false, $approve ? 'Longer stay approved' : 'Longer stay not possible', $approve ? 'You can stay longer' : 'We cannot extend your stay',
+                $approve ? 'your extra nights are approved. These are the new dates and the new total.' : 'sorry, the extra nights are not possible. Your confirmed booking does not change.');
+            flash('success', ($approve ? 'The extra nights are approved and the total is updated.' : 'The extra nights were declined.') . ($sent ? ' The customer received an email.' : ' The customer got no email. ' . mail_error()));
+        }
+        redirect($next);
     }
     if ($action === 'email') {
         $sent = send_booking_mail($id);
@@ -96,12 +109,13 @@ $list = paginate(
     "b.*, CONCAT(u.first_name, ' ', u.last_name) AS customer_name, u.email AS customer_email, u.phone AS customer_phone, r.room_name, r.room_number",
     $where,
     $params,
-    'b.created_at DESC, b.id DESC'
+    // What waits for an answer is always on top.
+    "(b.status = 'Pending' OR b.requested_check_out IS NOT NULL) DESC, b.created_at DESC, b.id DESC"
 );
 
 $page = 'bookings';
 $page_title = 'Bookings';
-$page_intro = 'Search, create, confirm and cancel the bookings of all guests.';
+$page_intro = 'Search, create, approve and cancel the bookings of all guests.';
 include __DIR__ . '/../includes/dashboard_header.php';
 ?>
 <?php if ($form): ?>
@@ -155,14 +169,17 @@ include __DIR__ . '/../includes/dashboard_header.php';
         <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
       <?php endforeach; ?>
     </dl>
+    <?php if ($view['requested_check_out']): ?>
+      <?php $waiting_list = [$view]; include __DIR__ . '/../includes/waiting_list.php'; ?>
+    <?php endif; ?>
     <div class="toolbar">
       <?php $id = (int) $view['id']; ?>
-      <?php if ($view['status'] === 'Pending'): ?><?= action_button('confirm', $id, 'Confirm', 'button') ?><?php endif; ?>
+      <?php if ($view['status'] === 'Pending'): ?><?= action_button('confirm', $id, 'Approve', 'button button-green') ?><?php endif; ?>
       <?php if ($view['status'] === 'Confirmed'): ?><?= action_button('complete', $id, 'Mark completed', 'button') ?><?php endif; ?>
       <?php if (in_array($view['status'], ['Pending', 'Confirmed'], true)): ?>
         <a class="button button-light" href="<?= url('admin/bookings.php?edit=' . $id) ?>">Edit</a>
         <?= action_button('email', $id, 'Send email again', 'button button-light') ?>
-        <?= action_button('cancel', $id, 'Cancel booking', 'button button-danger', 'Cancel booking ' . $view['booking_reference'] . '?') ?>
+        <?= action_button('cancel', $id, $view['status'] === 'Pending' ? 'Reject' : 'Cancel booking', 'button button-danger', 'Cancel booking ' . $view['booking_reference'] . '?') ?>
       <?php endif; ?>
       <?php if ($view['status'] === 'Cancelled' && is_admin($user)): ?><?= action_button('delete', $id, 'Delete', 'button button-danger', 'Delete this booking? This cannot be undone.') ?><?php endif; ?>
       <a class="button button-light" href="<?= url('admin/bookings.php') ?>">Close</a>
@@ -179,7 +196,7 @@ include __DIR__ . '/../includes/dashboard_header.php';
 </form>
 <div class="table-wrap panel">
   <table>
-    <thead><tr><th>Reference</th><th>Customer</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total</th><th>Status</th><th class="extra">Created</th><th class="extra">Email</th></tr></thead>
+    <thead><tr><th>Reference</th><th>Customer</th><th>Room</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Total</th><th>Status</th><th class="extra">Created</th><th class="extra">Email</th><th>Actions</th></tr></thead>
     <tbody>
       <?php foreach ($list['rows'] as $booking): ?>
         <tr>
@@ -193,6 +210,11 @@ include __DIR__ . '/../includes/dashboard_header.php';
           <td><?= badge($booking['status']) ?></td>
           <td class="extra"><?= date('d M Y', strtotime($booking['created_at'])) ?></td>
           <td class="extra"><?= badge($booking['email_notification_status']) ?></td>
+          <td class="actions">
+            <?php if ($booking['status'] === 'Pending'): ?><?= action_button('confirm', (int) $booking['id'], 'Approve', 'button button-green button-small') ?>
+            <?php elseif ($booking['requested_check_out']): ?><?= action_button('approve_nights', (int) $booking['id'], 'Approve nights', 'button button-green button-small') ?>
+            <?php else: ?><a href="<?= url('admin/bookings.php?view=' . $booking['id']) ?>">Open</a><?php endif; ?>
+          </td>
         </tr>
       <?php endforeach; ?>
     </tbody>

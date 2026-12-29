@@ -29,7 +29,7 @@ include __DIR__ . '/includes/header.php';
     <label><span><?= icon('calendar') ?>Check-out</span><input type="date" name="check_out" min="<?= date('Y-m-d', strtotime('+1 day')) ?>"></label>
     <label><span><?= icon('users') ?>Guests</span><input type="number" name="guests" min="1" max="10" placeholder="Any"></label>
     <label><span><?= icon('bed') ?>Room type</span><select name="type"><option value="">All types</option><?= options(ROOM_TYPES, '') ?></select></label>
-    <button class="button button-large"><?= e(content('home', 'hero_button', 'Book Now')) ?></button>
+    <button class="button button-orange button-large"><?= e(content('home', 'hero_button', 'Book Now')) ?></button>
   </form>
 </section>
 
