@@ -1,9 +1,9 @@
 # Secrets and local configuration
 .env
 .env.*
-config/config.local.php
-config/config.test.php
-config/config.production.php
+backend/config/config.local.php
+backend/config/config.test.php
+backend/config/config.production.php
 
 # Dependencies that can be restored
 node_modules/
@@ -11,17 +11,16 @@ vendor/
 
 # Logs, temporary files, tests output
 *.log
-storage/*
-!storage/.htaccess
-tests/output/
+backend/storage/*
+!backend/storage/.htaccess
 *.tmp
 
 # Private uploads of real users
-uploads/profiles/*
-uploads/rooms/*
-uploads/site/*
-!uploads/.htaccess
-!uploads/**/.gitkeep
+backend/uploads/profiles/*
+backend/uploads/rooms/*
+backend/uploads/site/*
+!backend/uploads/.htaccess
+!backend/uploads/**/.gitkeep
 
 # Local database dumps
 database/*.local.sql

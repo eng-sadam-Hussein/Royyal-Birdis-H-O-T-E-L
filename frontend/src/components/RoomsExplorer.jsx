@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Users } from 'lucide-react';
 import { callApi } from '../api.js';
 import RoomModal from './RoomModal.jsx';
 
@@ -34,20 +35,25 @@ export default function RoomsExplorer({ rooms: firstRooms, selected, filter: fir
   return (
     <div aria-busy={loading}>
       {error && <p className="notice notice-error" role="alert">{error}</p>}
-      <p className="text-gray-text" role="status">
+      <p className="room-count" role="status">
         {loading ? 'Searching...' : `${rooms.length} room${rooms.length === 1 ? '' : 's'} found`}
       </p>
       <div className={'room-grid transition-opacity ' + (loading ? 'opacity-50' : '')}>
         {rooms.map((room) => (
           <article className="room-card" key={room.id}>
-            <img src={room.image} alt={room.name} loading="lazy" width="400" height="260" />
+            <div className="room-photo">
+              <img src={room.image} alt={room.name} loading="lazy" width="400" height="260" />
+              <p className={room.available ? 'is-free' : 'is-booked'}>
+                {room.available ? 'Available' : 'Booked'} {hasDates ? 'for your dates' : 'today'}
+              </p>
+            </div>
             <div className="room-body">
               <p className="room-type">{room.type}, room {room.number}</p>
               <h3>{room.name}</h3>
-              <p>{room.description}</p>
-              <p className="room-facts"><strong>${room.price.toFixed(2)}</strong> per night, up to {room.capacity} guest(s)</p>
-              <p className={room.available ? 'is-free' : 'is-booked'}>
-                {room.available ? 'Available' : 'Booked'} {hasDates ? 'for your dates' : 'today'}
+              <p className="room-text">{room.description}</p>
+              <p className="room-facts">
+                <span><strong>${room.price.toFixed(2)}</strong> per night</span>
+                <span><Users className="icon" /> up to {room.capacity}</span>
               </p>
               <div className="room-actions">
                 <button className="button button-light" onClick={() => setOpen(room)}>View Details</button>

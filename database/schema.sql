@@ -4,7 +4,7 @@
 
 SET NAMES utf8mb4;
 
--- 1. Customers and administrators -------------------------------------------
+-- 1. Administrators, staff and customers -------------------------------------
 CREATE TABLE users (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT,
   first_name VARCHAR(50) NOT NULL,
@@ -15,7 +15,7 @@ CREATE TABLE users (
   phone VARCHAR(20) NOT NULL,
   email VARCHAR(120) NOT NULL,
   profile_picture VARCHAR(255) DEFAULT NULL,
-  role ENUM('Admin','Customer') NOT NULL DEFAULT 'Customer',
+  role ENUM('Admin','Staff','Customer') NOT NULL DEFAULT 'Customer',
   status ENUM('Active','Not Active') NOT NULL DEFAULT 'Active',
   must_change_password TINYINT(1) NOT NULL DEFAULT 0,
   remember_token_hash CHAR(64) DEFAULT NULL,

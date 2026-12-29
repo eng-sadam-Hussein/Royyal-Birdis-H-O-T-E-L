@@ -28,7 +28,7 @@ export default function SessionTimer({ limit }) {
       <Modal label="Session expired" className="max-w-md" key="ended">
         <h2>Session expired</h2>
         <p>Your session has expired. Please log in again.</p>
-        <a className="button" href={page.base + 'login.php?expired=1'}>Log in again</a>
+        <a className="button" href={page.login + '?expired=1'}>Log in again</a>
       </Modal>
     );
   }

@@ -1,6 +1,6 @@
 -- Royyal Birdis Hotel - complete database export (MySQL 8.4)
 -- Create an empty database first, then import this file.
--- The administrator account is not in here: run scripts/create_admin.php after the import.
+-- The administrator account is not in here: run backend/scripts/create_admin.php after the import.
 
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -93,7 +93,7 @@ CREATE TABLE `users` (
   `phone` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
   `email` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
   `profile_picture` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `role` enum('Admin','Customer') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Customer',
+  `role` enum('Admin','Staff','Customer') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Customer',
   `status` enum('Active','Not Active') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Active',
   `must_change_password` tinyint(1) NOT NULL DEFAULT '0',
   `remember_token_hash` char(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
@@ -201,3 +201,15 @@ INSERT INTO `website_content` (`id`, `page_name`, `section_name`, `content_key`,
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
+
+-- Texts of the home page: steps and help
+INSERT INTO website_content (page_name, section_name, content_key, content_value, content_type, sort_order) VALUES
+('home', 'steps', 'steps_title', 'How booking works', 'text', 1),
+('home', 'steps', 'step_1_title', 'Choose a room', 'text', 2),
+('home', 'steps', 'step_1_text', 'Select your dates and compare the rooms that are free.', 'textarea', 3),
+('home', 'steps', 'step_2_title', 'Send your booking', 'text', 4),
+('home', 'steps', 'step_2_text', 'Log in, fill in the short form and see the total price before you submit.', 'textarea', 5),
+('home', 'steps', 'step_3_title', 'Pay when you arrive', 'text', 6),
+('home', 'steps', 'step_3_text', 'The hotel confirms your booking. You pay at reception, not online.', 'textarea', 7),
+('home', 'help', 'help_title', 'Do you need help with your booking?', 'text', 1),
+('home', 'help', 'help_text', 'Call reception or write to us. We are here day and night.', 'textarea', 2);

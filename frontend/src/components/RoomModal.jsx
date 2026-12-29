@@ -52,7 +52,7 @@ export default function RoomModal({ room, filter, today, customer, onClose }) {
   return (
     <Modal label={room.name} onClose={onClose} className="p-0">
       <div className="relative">
-        <img src={room.image} alt={room.name} className="h-64 w-full object-cover" />
+        <img src={room.image} alt={room.name} className="h-72 w-full object-cover" />
         <button type="button" aria-label="Close" onClick={onClose}
           className="absolute right-3 top-3 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-white text-navy shadow-md">
           <X size={22} />
@@ -78,7 +78,7 @@ export default function RoomModal({ room, filter, today, customer, onClose }) {
             <a className="button button-light" href={page.base + 'register.php'}>Create an account</a>
           </div>
         )}
-        {customer && !customer.canBook && <p className="notice">Administrators create bookings in the dashboard.</p>}
+        {customer && !customer.canBook && <p className="notice">The hotel team creates bookings in the dashboard.</p>}
         {customer?.canBook && (
           <form onSubmit={submit} className="form-grid border-0 border-t border-solid border-line pt-5">
             <p className="wide m-0 text-sm">

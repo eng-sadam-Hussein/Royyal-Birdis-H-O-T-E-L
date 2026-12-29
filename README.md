@@ -4,11 +4,12 @@
 
 ## Group members
 
-<!-- Replace these lines with the real names before you submit the link. -->
-1. [Full name - student ID]
-2. [Full name - student ID]
-3. [Full name - student ID]
-4. [Full name - student ID]
+| Name | Student ID | |
+|---|---|---|
+| Sadam Hussein Mohamed | C1230082 | Group leader |
+| Farhan Abdu Shukri Adam | C1230078 | |
+| Liiban Abdullahi Ali | C12330776 | |
+| Ahmed Ali Abdi | C1230087 | |
 
 ## What the system does
 
@@ -16,7 +17,15 @@
 
 **Customers** register, log in, book a free room, see the total price, cancel a pending booking, and change their profile and password.
 
-**The administrator** has five sections: Dashboard, Rooms, Bookings, Users and Website Management. Each one can add, show, change and delete records.
+**The hotel team** has its own login page (`/admin/login.php`) with two kinds of accounts:
+
+| Section | Admin | Staff |
+|---|---|---|
+| Dashboard | Yes | Yes, without customer totals and messages |
+| Bookings | Create, show, change, delete | Create, show, change |
+| Rooms | Add, show, change, delete | Show |
+| Users | Add, show, change, delete | No |
+| Website Management | Add, show, change, delete | No |
 
 **Booking rules**
 - Total nights = check-out date - check-in date. Total price = nights x price per night. PHP calculates both.
@@ -38,11 +47,15 @@ PHP prints every page and handles every form. React only improves single parts: 
 
 | Home | Room details |
 |---|---|
-| ![Home page](docs/home.jpg) | ![Room details](docs/room.jpg) |
+| ![Home page](backend/docs/home.jpg) | ![Room details](backend/docs/room.jpg) |
 
-| Admin dashboard | Bookings |
+| Dashboard of the administrator | Dashboard of the staff |
 |---|---|
-| ![Dashboard](docs/dashboard.jpg) | ![Bookings](docs/bookings.jpg) |
+| ![Dashboard of the administrator](backend/docs/dashboard.jpg) | ![Dashboard of the staff](backend/docs/staff.jpg) |
+
+| Bookings | Login of the hotel team |
+|---|---|
+| ![Bookings](backend/docs/bookings.jpg) | ![Login of the hotel team](backend/docs/login.jpg) |
 
 ## Database
 
@@ -59,7 +72,7 @@ erDiagram
 
 | Table | Content |
 |---|---|
-| `users` | Customers and administrators, hashed passwords and tokens |
+| `users` | Administrators, staff and customers, hashed passwords and tokens |
 | `rooms` | Rooms with type, price, capacity, facilities and picture |
 | `bookings` | Reservations. Each belongs to one user and one room (foreign keys, `ON DELETE RESTRICT`) |
 | `messages` | Messages of the contact form and the replies |
@@ -67,24 +80,43 @@ erDiagram
 
 ## Folders
 
+The project has three folders. The file `.htaccess` connects them, so visitors only see short addresses such as `/rooms.php`.
+
+**`frontend/`: everything that visitors see**
+
 | Folder | Content |
 |---|---|
-| `admin/`, `customer/` | Dashboards |
+| `assets/css/style.css` | External stylesheet |
+| `assets/js/`, `assets/images/`, `assets/fonts/` | Small scripts, pictures, icons and the font |
+| `assets/build/` | Finished React and Tailwind files |
+| `src/` | React source code |
+
+**`backend/`: everything that PHP does**
+
+| Folder | Content |
+|---|---|
+| `index.php`, `rooms.php`, `contact.php`, `login.php`, `register.php`, `logout.php` | Public pages |
+| `admin/`, `customer/` | Dashboards of the hotel team and of the customers |
 | `api/` | Small JSON answers for React |
 | `config/` | `connection.php` and the example settings |
 | `includes/` | Header, navigation, sidebar, footer, login, sessions, validation, bookings, email |
-| `assets/` | Stylesheet, scripts, pictures and the finished React build |
-| `frontend/` | React source code |
-| `database/` | SQL export, structure, rooms and texts, customers and bookings |
-| `tests/` | Automatic tests |
+| `uploads/` | Pictures sent by users |
+| `scripts/`, `tests/`, `docs/` | Account script, automatic tests, setup guide and reports |
+
+**`database/`: MySQL**
+
+| File | Content |
+|---|---|
+| `royyal_birdis_hotel.sql` | Complete export: structure, rooms, texts, customers and bookings |
+| `schema.sql`, `seed.sql` | Structure only, and rooms with texts (used by the tests) |
 
 ## Email
 
-Bookings, confirmations, replies and password links are sent through Gmail. This needs a Google App Password in `config/config.local.php` (see [SETUP.md](SETUP.md)). Without it the website works, and each booking shows that its email was not sent.
+Bookings, confirmations, replies and password links are sent through Gmail. This needs a Google App Password in `backend/config/config.local.php` (see [SETUP.md](backend/docs/SETUP.md)). Without it the website works, and each booking shows that its email was not sent.
 
 ## Tests
 
-`C:\xampp\php\php.exe tests\run.php` checks the project with its own test database. The results are in [TEST_REPORT.md](TEST_REPORT.md). How each coursework requirement was met is in [GUIDELINE_COMPLIANCE.md](GUIDELINE_COMPLIANCE.md).
+`C:\xampp\php\php.exe backend\tests\run.php` checks the project with its own test database. The results are in [TEST_REPORT.md](backend/docs/TEST_REPORT.md). How each coursework requirement was met is in [GUIDELINE_COMPLIANCE.md](backend/docs/GUIDELINE_COMPLIANCE.md).
 
 ## Known limits
 
@@ -94,4 +126,4 @@ Bookings, confirmations, replies and password links are sent through Gmail. This
 
 ## Pictures and font
 
-Room and hotel photos: [Unsplash](https://unsplash.com/license), free to use. Font: [Archivo](assets/fonts/OFL.txt) ExtraLight, SIL Open Font License. Logo and icons: made for this project.
+Room and hotel photos: [Unsplash](https://unsplash.com/license), free to use. Font: [Archivo](frontend/assets/fonts/OFL.txt) ExtraLight, SIL Open Font License. Icons: [Lucide](https://lucide.dev), ISC License. Logo: made for this project.

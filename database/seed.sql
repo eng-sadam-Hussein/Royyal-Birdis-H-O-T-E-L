@@ -1,6 +1,6 @@
 -- Royyal Birdis Hotel - rooms and website texts
 -- No user accounts are stored here. The administrator is created with
--- scripts/create_admin.php, customers register themselves.
+-- backend/scripts/create_admin.php, customers register themselves.
 
 SET NAMES utf8mb4;
 
@@ -43,6 +43,15 @@ INSERT INTO website_content (page_name, section_name, content_key, content_value
 ('home', 'facilities', 'facility_breakfast', 'Breakfast for deluxe rooms and suites', 'facility', 4),
 ('home', 'facilities', 'facility_cleaning', 'Daily room cleaning', 'facility', 5),
 ('home', 'facilities', 'facility_security', 'Security day and night', 'facility', 6),
+('home', 'steps', 'steps_title', 'How booking works', 'text', 1),
+('home', 'steps', 'step_1_title', 'Choose a room', 'text', 2),
+('home', 'steps', 'step_1_text', 'Select your dates and compare the rooms that are free.', 'textarea', 3),
+('home', 'steps', 'step_2_title', 'Send your booking', 'text', 4),
+('home', 'steps', 'step_2_text', 'Log in, fill in the short form and see the total price before you submit.', 'textarea', 5),
+('home', 'steps', 'step_3_title', 'Pay when you arrive', 'text', 6),
+('home', 'steps', 'step_3_text', 'The hotel confirms your booking. You pay at reception, not online.', 'textarea', 7),
+('home', 'help', 'help_title', 'Do you need help with your booking?', 'text', 1),
+('home', 'help', 'help_text', 'Call reception or write to us. We are here day and night.', 'textarea', 2),
 ('rooms', 'headings', 'rooms_title', 'Our rooms', 'text', 1),
 ('rooms', 'headings', 'rooms_intro', 'Select your dates to see which rooms are free, then open a room to see the details and book it.', 'textarea', 2),
 ('contact', 'headings', 'contact_title', 'Contact us', 'text', 1),

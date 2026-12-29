@@ -1,9 +1,29 @@
-# Royyal Birdis Hotel - Apache settings
+# Royyal Birdis Hotel - the only entrance for Apache
+#   frontend/  design and React      backend/  PHP      database/  SQL files
+# Visitors use short addresses such as /rooms.php. Everything that is not listed here is closed.
 Options -Indexes
-DirectoryIndex index.php
+DirectoryIndex disabled
 
-# Folders and files that visitors must never open
-RedirectMatch 404 /(config|includes|database|scripts|tests|storage|vendor|frontend|\.git)(/|$)
 <FilesMatch "(^\.|\.(md|sql|lock|log|example)$|^composer\.)">
   Require all denied
 </FilesMatch>
+
+RewriteEngine On
+
+# An address that was already translated below
+RewriteCond %{ENV:REDIRECT_STATUS} 200
+RewriteRule ^ - [L]
+
+# Pages
+RewriteRule ^$ backend/index.php [L]
+RewriteRule ^(index|rooms|contact|login|register|logout)\.php$ backend/$1.php [L]
+RewriteRule ^(admin|customer)$ %{REQUEST_URI}/ [R=302,L]
+RewriteRule ^(admin|customer)/$ backend/$1/index.php [L]
+RewriteRule ^(admin|customer|api)/([a-z]+)\.php$ backend/$1/$2.php [L]
+
+# Styles, scripts, fonts and pictures
+RewriteRule ^assets/(.+)$ frontend/assets/$1 [L]
+RewriteRule ^uploads/(.+)$ backend/uploads/$1 [L]
+
+# Everything else does not exist for visitors
+RewriteRule ^ - [R=404,L]
