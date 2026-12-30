@@ -8,7 +8,7 @@
 |---|---|---|
 | Sadam Hussein Mohamed | C1230082 | Group leader |
 | Farhan Abdu Shukri Adam | C1230078 | |
-| Liiban Abdullahi Ali | C12330776 | |
+| Liiban Abdullahi Ali | C1230076 | |
 | Ahmed Ali Abdi | C1230961 | |
 
 ## What the system does
