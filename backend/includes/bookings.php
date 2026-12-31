@@ -46,6 +46,46 @@ function room_is_free(int $room_id, string $check_in, string $check_out, int $ex
     )->fetchColumn();
 }
 
+/** A confirmed stay is completed by itself on the day after check-out. */
+function complete_finished_stays(): void
+{
+    query("UPDATE bookings SET status = 'Completed', requested_check_out = NULL WHERE status = 'Confirmed' AND check_out < ?", [date('Y-m-d')]);
+}
+
+/**
+ * Delete a room together with its finished and cancelled bookings.
+ * A room with a pending or confirmed booking stays, because a guest counts on it.
+ * The room row is locked, so nobody can book the room while it is deleted.
+ * Returns an error text or null.
+ */
+function delete_room(int $id): ?string
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $room = query('SELECT * FROM rooms WHERE id = ? FOR UPDATE', [$id])->fetch();
+        $open = (int) query("SELECT COUNT(*) FROM bookings WHERE room_id = ? AND status IN ('Pending', 'Confirmed')", [$id])->fetchColumn();
+        if (!$room || $open) {
+            $pdo->rollBack();
+            return $room
+                ? 'Room ' . $room['room_number'] . ' has ' . $open . ' open booking(s), so it cannot be deleted now. Cancel or complete them first.'
+                : 'The room was not found.';
+        }
+        query('DELETE FROM bookings WHERE room_id = ?', [$id]);
+        query('DELETE FROM rooms WHERE id = ?', [$id]);
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $error;
+    }
+    foreach (['image', 'image_2', 'image_3', 'image_4', 'video'] as $field) {
+        delete_upload($room[$field]);
+    }
+    return null;
+}
+
 /** Active rooms with a column "available" for the given dates (today when no dates are given). */
 function find_rooms(array $filter = []): array
 {
@@ -267,6 +307,9 @@ function change_booking_status(int $id, string $new_status, int $only_user_id = 
     }
     if ($new_status === 'Completed' && $booking['check_in'] > date('Y-m-d')) {
         return 'This stay has not started yet, so it cannot be completed.';
+    }
+    if ($new_status === 'Confirmed' && $booking['check_out'] <= date('Y-m-d')) {
+        return 'The dates of this booking are over, so it cannot be approved. Reject it or change the dates.';
     }
     // The old status is part of the condition: a second click changes nothing.
     $changed = query(

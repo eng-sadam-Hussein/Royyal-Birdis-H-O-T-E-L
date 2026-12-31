@@ -1,8 +1,8 @@
 # Test report
 
-Made by `backend/tests/run.php` on 29 Dec 2026 13:33 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
+Made by `backend/tests/run.php` on 31 Dec 2026 12:03 (Africa/Mogadishu), PHP 8.0.30, MySQL 8.4.9.
 
-**Automatic tests: 198 PASS, 0 FAIL.**
+**Automatic tests: 204 PASS, 0 FAIL.**
 
 Emails were written to a folder during these tests, not sent through Gmail.
 
@@ -189,7 +189,13 @@ Emails were written to a folder during these tests, not sent through Gmail.
 | Delete a cancelled booking | PASS |
 | A customer cancels an own pending booking | PASS |
 | The hotel gets an email when a customer cancels | PASS |
-| A room with bookings cannot be deleted | PASS |
+| The list of rooms shows that a room is booked today | PASS |
+| A room with a pending booking cannot be deleted | PASS |
+| A room with a confirmed booking cannot be deleted | PASS |
+| A room with only old bookings is deleted together with them | PASS |
+| The bookings of the other rooms stay | PASS |
+| A confirmed stay is completed by itself after check-out | PASS |
+| A booking with past dates cannot be approved | PASS |
 | Dashboard numbers come from the database | PASS |
 
 ## Email failure

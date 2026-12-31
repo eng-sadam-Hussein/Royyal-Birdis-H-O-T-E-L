@@ -3,6 +3,7 @@
 require __DIR__ . '/../includes/bootstrap.php';
 
 $user = require_role('Admin', 'Staff');
+complete_finished_stays();
 $today = date('Y-m-d');
 $totals = query("SELECT COUNT(*) AS total, COALESCE(SUM(status = 'Pending'), 0) AS pending,
                  COALESCE(SUM(status = 'Confirmed'), 0) AS confirmed FROM bookings")->fetch();

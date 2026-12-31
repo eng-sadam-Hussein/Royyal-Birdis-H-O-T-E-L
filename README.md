@@ -42,6 +42,8 @@ These three accounts are part of the database file, so they work directly after 
 - Pending and confirmed bookings block a room. A transaction with a locked row stops two people from booking the same room at the same moment.
 - Every new booking is Pending until the hotel approves it. Pending bookings are on top of the dashboard, with Approve and Reject.
 - A guest who wants to stay longer asks for a new check-out date. The confirmed days stay as they are until the hotel approves. Then PHP checks the room again and calculates the new total.
+- A confirmed stay becomes Completed by itself after the check-out day. A booking whose dates are over cannot be approved.
+- The administrator can delete a room, together with its finished and cancelled bookings. A room with a pending or confirmed booking cannot be deleted, because a guest counts on it.
 - Payment is at the hotel. There is no online payment.
 
 **Everything is connected**

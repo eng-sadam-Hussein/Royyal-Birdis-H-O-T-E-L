@@ -3,6 +3,7 @@
 require __DIR__ . '/../includes/bootstrap.php';
 
 $user = require_role('Admin', 'Staff');
+complete_finished_stays();
 $errors = [];
 $form = null;
 

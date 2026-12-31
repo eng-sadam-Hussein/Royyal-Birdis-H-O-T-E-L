@@ -4,6 +4,7 @@ require __DIR__ . '/../includes/bootstrap.php';
 
 $user = require_role('Admin', 'Staff');
 $can_edit = is_admin($user);
+complete_finished_stays();
 if (!$can_edit && (is_post() || isset($_GET['new']) || isset($_GET['edit']))) {
     require_role('Admin');
 }
@@ -22,15 +23,8 @@ if (is_post()) {
         redirect('admin/rooms.php');
     }
     if (post('action') === 'delete' && $old) {
-        if (query('SELECT 1 FROM bookings WHERE room_id = ? LIMIT 1', [$id])->fetchColumn()) {
-            flash('error', 'This room has bookings, so its history must stay. Set it to Inactive instead.');
-        } else {
-            query('DELETE FROM rooms WHERE id = ?', [$id]);
-            foreach ($media as $field => $label) {
-                delete_upload($old[$field]);
-            }
-            flash('success', 'The room was deleted.');
-        }
+        $error = delete_room($id);
+        flash($error ? 'error' : 'success', $error ?? 'Room ' . $old['room_number'] . ' was deleted.');
         redirect('admin/rooms.php');
     }
     if (post('action') === 'save') {
@@ -89,7 +83,15 @@ if (in_array(get('status'), ROOM_STATUSES, true)) {
     $where .= ' AND status = ?';
     $params[] = get('status');
 }
-$list = paginate('*', $where, $params, 'room_number');
+// "booked_today" and "old_bookings" are counted for every room of the list.
+$list = paginate(
+    "rooms.*, EXISTS (SELECT 1 FROM bookings b WHERE b.room_id = rooms.id AND b.status IN ('Pending', 'Confirmed')
+                      AND b.check_in <= CURDATE() AND b.check_out > CURDATE()) AS booked_today,
+     (SELECT COUNT(*) FROM bookings b WHERE b.room_id = rooms.id AND b.status IN ('Completed', 'Cancelled')) AS old_bookings",
+    $where,
+    $params,
+    'room_number'
+);
 
 $page = 'rooms';
 $page_title = 'Rooms';
@@ -161,7 +163,7 @@ include __DIR__ . '/../includes/dashboard_header.php';
 </form>
 <div class="table-wrap panel">
   <table>
-    <thead><tr><th></th><th>Room</th><th>Type</th><th>Price</th><th>Guests</th><th>Status</th><?= $can_edit ? '<th>Actions</th>' : '' ?></tr></thead>
+    <thead><tr><th></th><th>Room</th><th>Type</th><th>Price</th><th>Guests</th><th>Status</th><th>Today</th><?= $can_edit ? '<th>Actions</th>' : '' ?></tr></thead>
     <tbody>
       <?php foreach ($list['rows'] as $room): ?>
         <tr>
@@ -171,10 +173,11 @@ include __DIR__ . '/../includes/dashboard_header.php';
           <td><?= money($room['price_per_night']) ?></td>
           <td><?= (int) $room['guest_capacity'] ?></td>
           <td><?= badge($room['status']) ?></td>
+          <td><?= $room['status'] === 'Active' || $room['booked_today'] ? badge($room['booked_today'] ? 'Booked' : 'Free') : '' ?></td>
           <?php if ($can_edit): ?>
           <td class="actions">
             <a href="<?= url('admin/rooms.php?edit=' . $room['id']) ?>">Edit</a>
-            <?= action_button('delete', (int) $room['id'], 'Delete', 'danger', 'Delete room ' . $room['room_number'] . '? This cannot be undone.') ?>
+            <?= action_button('delete', (int) $room['id'], 'Delete', 'danger', 'Delete room ' . $room['room_number'] . ($room['old_bookings'] ? ' and its ' . $room['old_bookings'] . ' old booking(s)' : '') . '? This cannot be undone.') ?>
           </td>
           <?php endif; ?>
         </tr>

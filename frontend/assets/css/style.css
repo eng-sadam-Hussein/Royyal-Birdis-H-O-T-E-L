@@ -315,8 +315,8 @@ td small { display: block; font-size: .9rem; color: var(--gray); }
 .thumb { width: 88px; height: 60px; object-fit: cover; border-radius: 8px; }
 .preview { max-width: 320px; max-height: 180px; object-fit: contain; border-radius: 8px; margin-bottom: 1rem; background: var(--light); }
 .badge { display: inline-block; padding: .15rem .75rem; font: var(--weight) .92rem/1.5 var(--font); letter-spacing: 0; vertical-align: middle; border-radius: 99px; background: #E2E8F0; color: #1E293B; white-space: nowrap; }
-.badge-active, .badge-confirmed, .badge-sent, .badge-replied, .badge-ready, .badge-answered, .badge-arrives { background: #DCFCE7; color: #14532D; }
-.badge-pending, .badge-maintenance, .badge-new, .badge-new-booking, .badge-more-nights, .badge-waiting, .badge-not-set-up { background: #FFE0C2; color: #7C2D12; }
+.badge-active, .badge-free, .badge-confirmed, .badge-sent, .badge-replied, .badge-ready, .badge-answered, .badge-arrives { background: #DCFCE7; color: #14532D; }
+.badge-pending, .badge-booked, .badge-maintenance, .badge-new, .badge-new-booking, .badge-more-nights, .badge-waiting, .badge-not-set-up { background: #FFE0C2; color: #7C2D12; }
 .badge-cancelled, .badge-not-active, .badge-failed { background: #FEE2E2; color: #7F1D1D; }
 .badge-completed, .badge-staff, .badge-leaves { background: #DBEAFE; color: #1E3A8A; }
 .badge-admin { background: var(--navy); color: var(--white); }

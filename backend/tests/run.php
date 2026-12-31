@@ -602,8 +602,34 @@ check('A customer cancels an own pending booking', value('SELECT status FROM boo
 $all_mails = mails();
 $mail = end($all_mails);
 check('The hotel gets an email when a customer cancels', $mail['to'] === 'sadamkeyow2@gmail.com' && $mail['reply_to'] === 'amina@example.com' && str_contains($mail['subject'], 'cancelled'));
-$admin->send('admin/rooms.php', ['action' => 'delete', 'id' => 5]);
-check('A room with bookings cannot be deleted', (bool) value('SELECT 1 FROM rooms WHERE id = 5'));
+// A room of its own, so that the other rooms and bookings stay as they are
+$admin->send('admin/rooms.php', ['id' => 0, 'room_number' => '502', 'room_name' => 'Delete Room'] + $room);
+$old_room = (int) value("SELECT id FROM rooms WHERE room_number = '502'");
+$admin->send('admin/bookings.php', ['action' => 'save', 'id' => 0, 'user_id' => $bilan, 'room_id' => $old_room, 'check_in' => day(0), 'check_out' => day(2), 'number_of_guests' => 1]);
+$in_room = (int) value('SELECT id FROM bookings WHERE room_id = ?', [$old_room]);
+$admin->open('admin/rooms.php?q=502');
+check('The list of rooms shows that a room is booked today', $admin->sees('badge-booked'));
+foreach (['confirm' => 'pending', 'cancel' => 'confirmed'] as $next_step => $name) {
+    $admin->send('admin/rooms.php', ['action' => 'delete', 'id' => $old_room]);
+    check("A room with a $name booking cannot be deleted", $in_room && value('SELECT COUNT(*) FROM bookings WHERE room_id = ?', [$old_room]) == 1 && value('SELECT 1 FROM rooms WHERE id = ?', [$old_room]));
+    $admin->send('admin/bookings.php', ['action' => $next_step, 'id' => $in_room]);
+}
+$others = (int) value('SELECT COUNT(*) FROM bookings WHERE room_id <> ?', [$old_room]);
+$admin->send('admin/rooms.php', ['action' => 'delete', 'id' => $old_room]);
+check('A room with only old bookings is deleted together with them', !value('SELECT 1 FROM rooms WHERE id = ?', [$old_room]) && !value('SELECT 1 FROM bookings WHERE id = ?', [$in_room]));
+check('The bookings of the other rooms stay', (int) value('SELECT COUNT(*) FROM bookings') === $others);
+$past = function (string $status) use ($bilan): int {
+    query("INSERT INTO bookings (booking_reference, user_id, room_id, check_in, check_out, number_of_guests, total_nights, price_per_night, total_price, status)
+           VALUES (?, ?, 6, ?, ?, 1, 2, 100, 200, ?)", ['PAST-' . $status, $bilan, day(-5), day(-3), $status]);
+    return (int) db()->lastInsertId();
+};
+$finished = $past('Confirmed');
+$too_late = $past('Pending');
+$admin->open('admin/index.php');
+check('A confirmed stay is completed by itself after check-out', value('SELECT status FROM bookings WHERE id = ?', [$finished]) === 'Completed');
+$admin->send('admin/bookings.php', ['action' => 'confirm', 'id' => $too_late]);
+check('A booking with past dates cannot be approved', value('SELECT status FROM bookings WHERE id = ?', [$too_late]) === 'Pending');
+query('DELETE FROM bookings WHERE id IN (?, ?)', [$finished, $too_late]);
 $admin->open('admin/index.php');
 check('Dashboard numbers come from the database', str_contains($admin->body, '<strong>' . value('SELECT COUNT(*) FROM bookings') . '</strong>Total bookings'));
 
